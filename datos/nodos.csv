@@ -1,0 +1,14 @@
+id,nombre,columna,orden,etiqueta
+tec,TEC y TEO,1,1,
+salto,El Salto,1,2,
+portal,Portal de Salida,2,1,
+ptar,PTAR Atotonilco,3,1,abajo
+requena,Presa Requena,4,1,izq
+tlautla,Río Tlautla,4,2,izq
+cdtula,Cd. de Tula,4,3,izq
+rosas,Río Rosas,4,4,izq
+pemex,Pemex,4,5,izq
+rio,Río Tula,4,6,
+perdidas,Pérdidas en la planta,4,7,
+dr003,Agricultura · distrito de riego 003,4,8,
+endho,"Río Tula, hacia Endhó",5,1,

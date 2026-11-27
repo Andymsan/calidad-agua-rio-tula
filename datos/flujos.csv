@@ -1,0 +1,14 @@
+origen,destino,caudal_m3s,dbo_mgL,periodo,fuente
+tec,portal,33.0,150,estiaje 2021-2024,Hoja Sankey Tula calidad
+salto,portal,1.1718,50,estiaje 2021-2024,Hoja Sankey Tula calidad
+portal,ptar,32.0718,150,estiaje 2021-2024,Hoja Sankey Tula calidad
+portal,rio,2.1,100,estiaje 2021-2024,Hoja Sankey Tula calidad
+ptar,dr003,26.28996,50,estiaje 2021-2024,Hoja Sankey Tula calidad
+ptar,rio,4.78184,100,estiaje 2021-2024,Hoja Sankey Tula calidad
+ptar,perdidas,1.0,,estiaje 2021-2024,Hoja Sankey Tula calidad
+rio,endho,6.88184,50,estiaje 2021-2024,Hoja Sankey Tula calidad
+requena,endho,0.0748,20,estiaje 2021-2024,Lámina de caudales
+tlautla,endho,0.3292,,estiaje 2021-2024,Lámina de caudales
+cdtula,endho,0.172,,estiaje 2021-2024,Lámina de caudales
+rosas,endho,0.32537,,estiaje 2021-2024,Lámina de caudales
+pemex,endho,0.3,,estiaje 2021-2024,Lámina de caudales
