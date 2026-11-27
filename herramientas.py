@@ -1,12 +1,3 @@
-Datos          Nodo, Flujo, leer_nodos, leer_flujos
-Validación     balance_nodos
-Color          PALETAS, color_dbo, categoria_dbo
-Formato        fmt_caudal, fmt_dbo
-Geometría      Lienzo, calcular_layout, cruces, contorno_flujo, trayectoria_svg, poligono_flujo
-Exportación    buscar_navegador, exportar_png, exportar_tableau
-Excel          leer_xlsx, fecha_excel, valor_censurado
-"""
-
 from __future__ import annotations
 
 import csv

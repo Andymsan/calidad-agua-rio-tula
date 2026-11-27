@@ -1,20 +1,3 @@
-# -*- coding: utf-8 -*-
-"""Integra las bases de calidad del agua en tablas homogéneas.
-
-Entradas (datos/gerencia/):
-    datos_calidad_tula_drive.xlsx        hojas Resultados, Homogéneo, Diccionario Tableau,
-                                            Diccionario completo
-    campana_2026-1_sitios_resultados.xlsx   hojas Sitios, Resultados, Simbología
-
-Salidas (datos/calidad/):
-    sitios.csv       un registro por sitio de monitoreo
-    resultados.csv   formato largo: un registro por sitio, fecha y parámetro
-    parametros.csv   nombre, unidad, categoría, explicación y límite NOM-001
-
-Uso:
-    python importar_datos.py
-"""
-
 from __future__ import annotations
 
 import csv

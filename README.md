@@ -12,7 +12,7 @@ datos/
   calidad/         bases integradas (generadas por importar_datos.py)
 herramientas.py    lectura de CSV y Excel, validación, escala de color, geometría y exportación
 importar_datos.py  integra las bases de la gerencia
-generar_sankey.py  genera el Sankey
+sankey.py          genera el Sankey
 salida/            HTML, SVG, PNG y CSV para Tableau
 referencia/        versión anterior (sitio rio-tula) y sus estilos
 ```
@@ -22,9 +22,9 @@ referencia/        versión anterior (sitio rio-tula) y sus estilos
 Requiere Python 3.10 o superior, sin paquetes adicionales. El PNG se genera con Google Chrome o Microsoft Edge.
 
 ```
-python generar_sankey.py
-python generar_sankey.py --sin-png
-python generar_sankey.py --escala-png 4
+python sankey.py
+python sankey.py --sin-png
+python sankey.py --escala-png 4
 ```
 
 El script imprime el balance de entradas y salidas de cada nodo intermedio antes de dibujar.

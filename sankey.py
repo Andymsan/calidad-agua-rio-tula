@@ -197,7 +197,7 @@ def construir_html(nodos, flujos, lz: hr.Lienzo) -> str:
 
 def main(argv=None) -> int:
     base = Path(__file__).resolve().parent
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(description="Genera el diagrama de Sankey de calidad de agua del río Tula.")
     ap.add_argument("--datos", type=Path, default=base / "datos")
     ap.add_argument("--salida", type=Path, default=base / "salida")
     ap.add_argument("--escala-png", type=int, default=3)

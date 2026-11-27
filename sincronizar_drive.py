@@ -1,14 +1,3 @@
-# -*- coding: utf-8 -*-
-"""Descarga la hoja «Datos calidad - Tula - Tableau» de Google Drive.
-
-La hoja debe estar compartida como «cualquier persona con el enlace puede ver».
-El archivo se guarda en datos/gerencia/datos_calidad_tula_drive.xlsx, que es
-la entrada de importar_datos.py.
-
-Uso:
-    python sincronizar_drive.py [--id ID_DE_LA_HOJA]
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -47,7 +36,7 @@ def descargar(hoja_id: str, destino: Path) -> int:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(description="Descarga la hoja de calidad del agua de Google Drive.")
     ap.add_argument("--id", default=HOJA_ID)
     args = ap.parse_args(argv)
     DESTINO.parent.mkdir(parents=True, exist_ok=True)
