@@ -1,17 +1,3 @@
-# -*- coding: utf-8 -*-
-"""Genera el diagrama de Sankey «Calidad de agua – río Tula».
-
-Entradas:  datos/nodos.csv, datos/flujos.csv
-Salidas (en salida/):
-    calidad-agua-rio-tula.html               interactivo, con cambio de paleta
-    calidad-agua-rio-tula.svg / .png         paleta estándar
-    calidad-agua-rio-tula_daltonismo.svg/.png paleta para daltonismo
-    calidad-agua-rio-tula_tableau.csv        polígonos para Tableau
-
-Uso:
-    python generar_sankey.py [--datos DIR] [--salida DIR] [--escala-png N] [--sin-png]
-"""
-
 from __future__ import annotations
 
 import argparse
@@ -24,8 +10,7 @@ import herramientas as hr
 NOMBRE = "calidad-agua-rio-tula"
 TITULO = "Calidad de agua – río Tula"
 SUBTITULO = "Caudal (m³/s) en estiaje 2021–2024; el color indica la demanda bioquímica de oxígeno (DBO, mg/L)"
-FUENTE = ("Fuente: hoja «Sankey Tula calidad» (TEC y TEO, El Salto, Portal de Salida, PTAR Atotonilco, "
-          "DR-003 y río Tula) y lámina de caudales (afluentes).")
+FUENTE = ("REPDA")
 
 FONDO = "#ffffff"
 TINTA = "#1b2428"
