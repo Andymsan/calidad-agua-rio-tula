@@ -4,16 +4,21 @@ Color          PALETAS, color_dbo, categoria_dbo
 Formato        fmt_caudal, fmt_dbo
 Geometría      Lienzo, calcular_layout, cruces, contorno_flujo, trayectoria_svg, poligono_flujo
 Exportación    buscar_navegador, exportar_png, exportar_tableau
+Excel          leer_xlsx, fecha_excel, valor_censurado
 """
 
 from __future__ import annotations
 
 import csv
+import datetime
+import re
 import shutil
 import subprocess
 import tempfile
 from dataclasses import dataclass, field
 from pathlib import Path
+from xml.etree import ElementTree as ET
+import zipfile
 
 # ─── Datos ───────────────────────────────────────────────────────────────────
 
@@ -454,3 +459,69 @@ def exportar_tableau(ruta: Path, nodos: dict[str, Nodo], flujos: list[Flujo], lz
             esquinas = [(n.x, n.y), (n.x + lz.ancho_nodo, n.y), (n.x + lz.ancho_nodo, n.y + n.h), (n.x, n.y + n.h)]
             for k, (x, y) in enumerate(esquinas, start=1):
                 w.writerow(base + [k, round(x, 2), round(lz.alto - y, 2)])
+
+
+# ─── Excel ───────────────────────────────────────────────────────────────────
+
+_NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
+       "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships"}
+
+
+def _indice_columna(ref: str) -> int:
+    n = 0
+    for ch in re.match(r"[A-Z]+", ref).group():
+        n = n * 26 + ord(ch) - 64
+    return n - 1
+
+
+def leer_xlsx(ruta: Path) -> dict[str, list[list[str]]]:
+    """Lee todas las hojas de un .xlsx como listas de filas de texto (sin dependencias).
+
+    Devuelve valores tal como están guardados: números como texto, fechas como
+    número de serie de Excel (ver fecha_excel). Las celdas vacías quedan como "".
+    """
+    with zipfile.ZipFile(ruta) as z:
+        textos = []
+        if "xl/sharedStrings.xml" in z.namelist():
+            for si in ET.fromstring(z.read("xl/sharedStrings.xml")).findall("m:si", _NS):
+                textos.append("".join(t.text or "" for t in si.iter(f"{{{_NS['m']}}}t")))
+        libro = ET.fromstring(z.read("xl/workbook.xml"))
+        rels = {r.get("Id"): r.get("Target") for r in ET.fromstring(z.read("xl/_rels/workbook.xml.rels"))}
+        hojas = {}
+        for h in libro.find("m:sheets", _NS):
+            destino = rels[h.get(f"{{{_NS['r']}}}id")].lstrip("/")
+            destino = destino if destino.startswith("xl/") else "xl/" + destino
+            filas = []
+            for fila in ET.fromstring(z.read(destino)).find("m:sheetData", _NS):
+                valores = {}
+                for c in fila:
+                    v = c.find("m:v", _NS)
+                    if v is not None:
+                        valores[_indice_columna(c.get("r"))] = textos[int(v.text)] if c.get("t") == "s" else v.text
+                    elif c.find("m:is", _NS) is not None:
+                        valores[_indice_columna(c.get("r"))] = "".join(
+                            t.text or "" for t in c.find("m:is", _NS).iter(f"{{{_NS['m']}}}t"))
+                ancho = max(valores, default=-1) + 1
+                filas.append([(valores.get(i) or "").replace(" ", " ").strip() for i in range(ancho)])
+            hojas[h.get("name")] = filas
+    return hojas
+
+
+def fecha_excel(serie: str) -> str:
+    """Número de serie de Excel a fecha ISO (AAAA-MM-DD). Devuelve "" si no es válido."""
+    try:
+        return (datetime.date(1899, 12, 30) + datetime.timedelta(days=int(float(serie)))).isoformat()
+    except ValueError:
+        return ""
+
+
+def valor_censurado(texto: str) -> tuple[float | None, str]:
+    """Separa un resultado de laboratorio en (valor, signo).
+
+    "< 0.05" → (0.05, "<"); ">2419600" → (2419600.0, ">"); "12.6" → (12.6, "");
+    "", "-" o texto no numérico → (None, "").
+    """
+    m = re.fullmatch(r"\s*([<>])?\s*([-+]?\d*\.?\d+(?:[eE][-+]?\d+)?)\s*", texto or "")
+    if not m:
+        return None, ""
+    return float(m.group(2)), m.group(1) or ""

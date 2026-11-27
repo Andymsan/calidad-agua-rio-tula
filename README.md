@@ -9,8 +9,10 @@ datos/
   nodos.csv        id, nombre, columna, orden, etiqueta
   flujos.csv       origen, destino, caudal_m3s, dbo_mgL, periodo, fuente
   gerencia/        bases de la Gerencia de Calidad del Agua (sin procesar)
-herramientas.py    lectura, validación, escala de color, geometría y exportación
-generar_sankey.py  genera todas las salidas
+  calidad/         bases integradas (generadas por importar_datos.py)
+herramientas.py    lectura de CSV y Excel, validación, escala de color, geometría y exportación
+importar_datos.py  integra las bases de la gerencia
+generar_sankey.py  genera el Sankey
 salida/            HTML, SVG, PNG y CSV para Tableau
 referencia/        versión anterior (sitio rio-tula) y sus estilos
 ```
@@ -27,7 +29,19 @@ python generar_sankey.py --escala-png 4
 
 El script imprime el balance de entradas y salidas de cada nodo intermedio antes de dibujar.
 
-## Datos
+## Bases de calidad del agua
+
+`python importar_datos.py` integra las bases de `datos/gerencia/` en `datos/calidad/`:
+
+| Archivo | Contenido |
+|---|---|
+| `sitios.csv` | clave, nombre, cuerpo de agua, municipio, estado y coordenadas |
+| `resultados.csv` | formato largo: sitio, fecha, temporada, muestreo, parámetro, signo (`<`, `>`), valor |
+| `parametros.csv` | nombre, unidad, categoría, explicación y límite NOM-001 |
+
+Fuentes: histórico 2024–2025 (libro de Tableau) y primera campaña 2026. Un registro se considera duplicado si comparte sitio y fecha con otro y todos sus parámetros coinciden; se conserva una sola vez. Registros del mismo sitio y fecha con valores distintos se conservan como muestras separadas. En la hoja de Drive los duplicados están marcados en amarillo. Estiaje = noviembre a abril; lluvias = mayo a octubre.
+
+## Datos del Sankey
 
 - `columna` va de 1 (izquierda) a 5 (derecha); `orden` fija la posición vertical dentro de la columna.
 - `etiqueta` es opcional: `izq`, `der`, `arriba` o `abajo`. Vacía = posición automática.
