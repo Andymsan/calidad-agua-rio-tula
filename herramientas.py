@@ -1,11 +1,3 @@
-# -*- coding: utf-8 -*-
-"""Herramientas para el diagrama de Sankey de calidad de agua del río Tula.
-
-Módulo sin dependencias externas (solo biblioteca estándar). La exportación a PNG
-usa Google Chrome o Microsoft Edge en modo sin interfaz.
-
-Contenido
----------
 Datos          Nodo, Flujo, leer_nodos, leer_flujos
 Validación     balance_nodos
 Color          PALETAS, color_dbo, categoria_dbo
