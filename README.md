@@ -39,7 +39,7 @@ El script imprime el balance de entradas y salidas de cada nodo intermedio antes
 | `resultados.csv` | formato largo: sitio, fecha, temporada, muestreo, parámetro, signo (`<`, `>`), valor |
 | `parametros.csv` | nombre, unidad, categoría, explicación y límite NOM-001 |
 
-Fuentes: histórico 2024–2025 (libro de Tableau) y primera campaña 2026. Un registro se considera duplicado si comparte sitio y fecha con otro y todos sus parámetros coinciden; se conserva una sola vez. Registros del mismo sitio y fecha con valores distintos se conservan como muestras separadas. En la hoja de Drive los duplicados están marcados en amarillo. Estiaje = noviembre a abril; lluvias = mayo a octubre.
+Fuentes: histórico 2024–2025 (libro de Tableau) y primera campaña 2026. Un registro se considera duplicado si comparte sitio y fecha con otro y coinciden todos los parámetros medidos en ambos; los dos se combinan en una sola muestra, sin perder los parámetros medidos en uno solo. Registros del mismo sitio y fecha con valores distintos se conservan como muestras separadas. Estiaje = noviembre a abril; lluvias = mayo a octubre.
 
 ## Datos del Sankey
 

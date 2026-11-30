@@ -81,11 +81,17 @@ def _mismos_valores(a: list[str], b: list[str], tolerancia: float = 0.01) -> boo
     return True
 
 
+def _combinar(principal: list[str], otro: list[str]) -> list[str]:
+    """Completa las celdas vacías del registro principal con las del duplicado."""
+    return [x or y for x, y in zip(principal, otro)]
+
+
 def leer_historico(ruta: Path, sitios: dict, resultados: list) -> int:
     """Agrega el histórico. Devuelve cuántos registros duplicados se omitieron.
 
-    Un registro es duplicado si comparte sitio y fecha con otro y todos sus parámetros
-    coinciden. Registros del mismo sitio y fecha con valores distintos se conservan.
+    Un registro es duplicado si comparte sitio y fecha con otro y coinciden todos los
+    parámetros medidos en ambos; se combinan para no perder los medidos en uno solo.
+    Registros del mismo sitio y fecha con valores distintos se conservan.
     """
     filas = hr.leer_xlsx(ruta)["Resultados"]
     enc = filas[0]
@@ -97,8 +103,7 @@ def leer_historico(ruta: Path, sitios: dict, resultados: list) -> int:
         clave = (f[0], hr.fecha_excel(f[9]))
         for i, (c, g) in enumerate(unicos):
             if c == clave and _mismos_valores(f, g):
-                if _preferencia(f) > _preferencia(g):
-                    unicos[i] = (c, f)
+                unicos[i] = (c, _combinar(f, g) if _preferencia(f) > _preferencia(g) else _combinar(g, f))
                 break
         else:
             unicos.append((clave, f))
