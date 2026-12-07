@@ -1,0 +1,143 @@
+from __future__ import annotations
+
+import argparse
+import csv
+import datetime as dt
+import json
+import shutil
+import statistics as st
+import sys
+from html import escape
+from pathlib import Path
+
+import herramientas as hr
+import sankey as sk
+
+BASE = Path(__file__).resolve().parent
+SITIO = BASE / "sitio"
+CALIDAD = BASE / "datos" / "calidad"
+CANTIDAD = BASE / "datos" / "cantidad"
+HOJA_CALIDAD = "https://docs.google.com/spreadsheets/d/1JmTnOfDZA8GSx9NyVz3s57x9MySb9bF3ZSmLdEv9fjs/edit"
+CARPETA_ESTACIONES = "https://drive.google.com/drive/folders/11bVrt0TpFmuOulOY1lze0myIv94iNP9t"
+REPOSITORIO = "https://github.com/Andymsan/calidad-agua-rio-tula"
+PARAMETROS = ["DBO_TOT", "DQO_TOT", "SST", "E_COLI", "COLI_FEC", "N_TOT", "P_TOT", "N_NH3", "OD_MG/L"]
+DESCARGAS = [
+    (CALIDAD / "sitios.csv", "Sitios de monitoreo de calidad"),
+    (CALIDAD / "resultados.csv", "Resultados de calidad (formato largo)"),
+    (CALIDAD / "parametros.csv", "Parámetros y límites NOM-001"),
+    (CANTIDAD / "caudales_diarios.csv", "Caudal diario por estación"),
+    (CANTIDAD / "niveles.csv", "Niveles cada 10 minutos"),
+    (CANTIDAD / "resumen_estaciones.csv", "Resumen de estaciones"),
+    (CANTIDAD / "revision.csv", "Revisión de niveles"),
+    (CANTIDAD / "curvas.csv", "Curvas gasto-elevación"),
+    (CANTIDAD / "estaciones.csv", "Estaciones y referencia de nivel"),
+]
+
+
+def _csv(ruta: Path) -> list[dict]:
+    with open(ruta, encoding="utf-8-sig", newline="") as fh:
+        return list(csv.DictReader(fh))
+
+
+def datos_calidad() -> dict:
+    sitios = _csv(CALIDAD / "sitios.csv")
+    idx = {s["clave_sitio"]: i for i, s in enumerate(sitios)}
+    params = {p["parametro"]: p for p in _csv(CALIDAD / "parametros.csv")}
+    resultados = [r for r in _csv(CALIDAD / "resultados.csv") if r["parametro"] in PARAMETROS and r["valor"]]
+    fechas = {}
+    for r in resultados:
+        fechas.setdefault(r["muestreo"], []).append(r["fecha"])
+    muestreos = sorted(fechas, key=lambda m: (st.median(dt.date.fromisoformat(f).toordinal() for f in fechas[m]), m))
+    valores = {p: [] for p in PARAMETROS}
+    for r in resultados:
+        if r["clave_sitio"] in idx:
+            valores[r["parametro"]].append([idx[r["clave_sitio"]], muestreos.index(r["muestreo"]), r["fecha"],
+                                            float(r["valor"]), r["signo"]])
+    return dict(
+        sitios=[dict(c=s["clave_sitio"], n=s["nombre"], cu=s["cuerpo_agua"], mu=s["municipio"], ed=s["estado"],
+                     lat=float(s["latitud"]) if s["latitud"] else None, lon=float(s["longitud"]) if s["longitud"] else None)
+                for s in sitios],
+        parametros=[dict(id=p, n=params.get(p, {}).get("nombre", p), u=params.get(p, {}).get("unidad", ""),
+                         lim=float(params[p]["limite_nom001"]) if params.get(p, {}).get("limite_nom001") else None,
+                         ex=params.get(p, {}).get("explicacion_corta", ""))
+                    for p in PARAMETROS if valores[p]],
+        muestreos=muestreos,
+        valores={p: v for p, v in valores.items() if v})
+
+
+def datos_cantidad() -> dict:
+    estaciones = [e for e in _csv(CANTIDAD / "estaciones.csv")]
+    diarios = {}
+    for r in _csv(CANTIDAD / "caudales_diarios.csv"):
+        if r["caudal_promedio_m3s"]:
+            diarios.setdefault(r["estacion"], []).append([r["fecha"], float(r["caudal_promedio_m3s"]),
+                                                          int(r["lecturas_caudal"])])
+    resumen = _csv(CANTIDAD / "resumen_estaciones.csv")
+    revision = _csv(CANTIDAD / "revision.csv")
+    niveles = _csv(CANTIDAD / "niveles.csv")
+    return dict(
+        estaciones=[dict(e=e["estacion"], curva=e["curva"], orden=int(e["orden_rio"]) if e["orden_rio"] else None,
+                         tramo=e["tramo"], lat=float(e["latitud"]) if e["latitud"] else None,
+                         lon=float(e["longitud"]) if e["longitud"] else None, desde=e["referencia_desde"], nota=e["nota"])
+                    for e in estaciones],
+        diarios=diarios,
+        resumen=resumen,
+        revision=revision,
+        lecturas=dict(desde=niveles[0]["fecha_hora"], hasta=niveles[-1]["fecha_hora"], n=len(niveles)))
+
+
+def sankey_html() -> str:
+    nodos = hr.leer_nodos(BASE / "datos" / "nodos.csv")
+    flujos = hr.leer_flujos(BASE / "datos" / "flujos.csv", nodos)
+    lz = hr.Lienzo()
+    hr.calcular_layout(nodos, flujos, lz)
+    partes = []
+    for paleta, oculto in (("estandar", False), ("daltonismo", True)):
+        s = sk.construir_svg(nodos, flujos, lz, paleta, interactivo=True)
+        partes.append(s.replace("<svg ", f'<svg data-paleta="{paleta}"{" hidden" if oculto else ""} ', 1))
+    return "\n".join(partes)
+
+
+PLANTILLA = Path(__file__).resolve().parent / "pagina" / "plantilla.html"
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="Genera la página pública en sitio/.")
+    ap.add_argument("--salida", type=Path, default=SITIO)
+    args = ap.parse_args(argv)
+    salida = args.salida
+    if salida.exists():
+        shutil.rmtree(salida)
+    (salida / "datos").mkdir(parents=True)
+    (salida / "img").mkdir()
+
+    ahora = dt.datetime.now(dt.timezone(dt.timedelta(hours=-6)))
+    datos = dict(calidad=datos_calidad(), cantidad=datos_cantidad(),
+                 generado=ahora.strftime("%d/%m/%Y %H:%M"),
+                 enlaces=dict(hoja=HOJA_CALIDAD, estaciones=CARPETA_ESTACIONES, repo=REPOSITORIO))
+    descargas = []
+    for ruta, nombre in DESCARGAS:
+        if ruta.exists():
+            shutil.copy2(ruta, salida / "datos" / ruta.name)
+            descargas.append(f'<li><a href="datos/{escape(ruta.name)}" download>{escape(nombre)}</a>'
+                             f' <span class="tenue">{ruta.stat().st_size / 1e6:.1f} MB</span></li>')
+    for img in ("calidad-agua-rio-tula.png", "calidad-agua-rio-tula_daltonismo.png", "calidad-agua-rio-tula.svg"):
+        if (BASE / "salida" / img).exists():
+            shutil.copy2(BASE / "salida" / img, salida / "img" / img)
+            descargas.append(f'<li><a href="img/{img}" download>Sankey: {img}</a></li>')
+
+    js = json.dumps(datos, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    html = PLANTILLA.read_text(encoding="utf-8")
+    for clave, valor in (("{{SANKEY}}", sankey_html()), ("{{DATOS}}", js), ("{{DESCARGAS}}", "\n".join(descargas)),
+                         ("{{GENERADO}}", datos["generado"]), ("{{ESTILO_SANKEY}}", sk.ESTILO_SVG)):
+        html = html.replace(clave, valor)
+    (salida / "index.html").write_text(html, encoding="utf-8")
+    (salida / ".nojekyll").write_text("", encoding="utf-8")
+    c, q = datos["calidad"], datos["cantidad"]
+    print(f"sitio/index.html: {len(html) / 1e6:.2f} MB | {len(c['sitios'])} sitios, "
+          f"{sum(len(v) for v in c['valores'].values())} valores, {len(q['diarios'])} estaciones con caudal")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

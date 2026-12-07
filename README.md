@@ -16,6 +16,7 @@ herramientas.py    lectura de CSV y Excel, validación, escala de color, geometr
 importar_datos.py  integra las bases de la gerencia
 sincronizar_estaciones.py, importar_estaciones.py, importar_curvas.py  estaciones de cantidad
 sankey.py          genera el Sankey
+generar_pagina.py  genera la página pública (sitio/) con pagina/plantilla.html
 salida/            HTML, SVG, PNG y CSV para Tableau
 referencia/        versión anterior (sitio rio-tula) y sus estilos
 ```
@@ -43,6 +44,12 @@ El script imprime el balance de entradas y salidas de cada nodo intermedio antes
 | `parametros.csv` | nombre, unidad, categoría, explicación y límite NOM-001 |
 
 Fuentes: histórico 2024–2025 (libro de Tableau) y primera campaña 2026. Un registro se considera duplicado si comparte sitio y fecha con otro y coinciden todos los parámetros medidos en ambos; los dos se combinan en una sola muestra, sin perder los parámetros medidos en uno solo. Registros del mismo sitio y fecha con valores distintos se conservan como muestras separadas. Estiaje = noviembre a abril; lluvias = mayo a octubre.
+
+## Página
+
+`python generar_pagina.py` arma la página pública en `sitio/`: Sankey, mapa de sitios de calidad con selector de parámetro y muestreo, cambio en el tiempo por sitio, caudal diario de las estaciones, balance del periodo común, revisión de niveles y descargas. La plantilla está en `pagina/plantilla.html`.
+
+La página se publica con GitHub Pages. El flujo `.github/workflows/pagina.yml` corre cada día a las 06:00 (hora del centro de México), con cada cambio en `main` y a mano desde la pestaña Actions de GitHub («Actualizar página» › «Run workflow»). Descarga las bases de Drive, regenera tablas, Sankey y página, y publica. Los datos que descarga no se guardan en el repositorio; para actualizarlos aquí, se corren los mismos scripts y se suben los cambios.
 
 ## Estaciones automáticas de cantidad (SPR-GASIR)
 

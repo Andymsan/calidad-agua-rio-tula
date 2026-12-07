@@ -1,0 +1,53 @@
+name: Actualizar página
+
+on:
+  schedule:
+    - cron: "0 12 * * *"      # todos los días a las 06:00 del centro de México
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tipografía Noto Sans
+        run: sudo apt-get update -q && sudo apt-get install -y -q fonts-noto-core
+      - name: Calidad del agua desde Drive
+        run: |
+          python sincronizar_drive.py
+          python importar_datos.py
+      - name: Estaciones de cantidad desde Drive
+        run: |
+          python sincronizar_estaciones.py
+          python importar_estaciones.py
+      - name: Sankey
+        run: python sankey.py
+      - name: Página
+        run: python generar_pagina.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: sitio
+
+  publicar:
+    needs: construir
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - id: despliegue
+        uses: actions/deploy-pages@v4

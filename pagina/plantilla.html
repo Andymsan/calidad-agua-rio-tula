@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Río Tula: calidad y cantidad del agua</title>
+<meta name="description" content="Calidad del agua y caudales de las estaciones automáticas del río Tula.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root { --tinta: #1b2428; --tinta2: #4a5459; --tenue: #7a8387; --linea: #dfe3e5; --fondo: #ffffff; --suave: #f4f6f7; --acento: #1f6f8b;
+        --bien: #6aa84f; --medio: #e9c46a; --mal: #c8553d; --gris: #b4bcc0; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--fondo); color: var(--tinta); font: 400 15px/1.55 'Noto Sans', system-ui, sans-serif; }
+header.cab { border-bottom: 1px solid var(--linea); position: sticky; top: 0; background: var(--fondo); z-index: 1000; }
+.ancho { max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+.cab .ancho { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; flex-wrap: wrap; }
+.cab h1 { font-size: 17px; margin: 0; font-weight: 700; }
+nav a { color: var(--tinta2); text-decoration: none; margin-left: 18px; font-weight: 500; font-size: 14px; }
+nav a:hover { color: var(--acento); }
+section { padding: 36px 0 12px; }
+h2 { font-size: 24px; margin: 0 0 4px; }
+h3 { font-size: 17px; margin: 28px 0 6px; }
+p.intro, .tenue { color: var(--tinta2); }
+.tenue { font-size: 13px; }
+.cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 18px 0 4px; }
+.cifra { border: 1px solid var(--linea); border-radius: 8px; padding: 12px 14px; }
+.cifra b { display: block; font-size: 24px; font-weight: 700; }
+.cifra span { color: var(--tinta2); font-size: 13px; }
+.controles { display: flex; gap: 14px; flex-wrap: wrap; align-items: end; margin: 14px 0 10px; }
+.controles label { display: flex; flex-direction: column; font-size: 12.5px; color: var(--tinta2); gap: 3px; }
+select, button { font: inherit; font-size: 14px; padding: 6px 10px; border: 1px solid #c9cfd1; border-radius: 6px; background: #fff; color: var(--tinta); }
+button[aria-pressed="true"] { background: #2b3a40; border-color: #2b3a40; color: #fff; }
+.dos { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; align-items: start; }
+@media (max-width: 860px) { .dos { grid-template-columns: 1fr; } nav a { margin-left: 12px; } }
+#mapa { height: 440px; border: 1px solid var(--linea); border-radius: 8px; }
+.grafica { position: relative; height: 340px; border: 1px solid var(--linea); border-radius: 8px; padding: 8px; }
+.grafica.alta { height: 420px; }
+.leyenda { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12.5px; color: var(--tinta2); margin: 8px 0; }
+.leyenda i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th { text-align: left; background: #2b3a40; color: #fff; font-weight: 600; padding: 7px 8px; position: sticky; top: 0; }
+td { padding: 6px 8px; border-bottom: 1px solid var(--linea); vertical-align: top; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+.tabla { max-height: 420px; overflow: auto; border: 1px solid var(--linea); border-radius: 8px; }
+.marca { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+.aviso { border-left: 4px solid var(--medio); background: #fdf8ea; padding: 10px 14px; border-radius: 4px; font-size: 14px; margin: 12px 0; }
+.sk-marco { overflow-x: auto; }
+.sk-marco svg { width: 100%; height: auto; min-width: 760px; display: block; }
+.sk-marco svg[hidden] { display: none; }
+.sankey .sk-l { transition: opacity .2s; cursor: pointer; outline: none; }
+.sankey.dim .sk-l { opacity: .22; }
+.sankey.dim .sk-l.hv { opacity: 1; }
+.sk-tip { position: fixed; z-index: 2000; pointer-events: none; background: #1b2428; color: #fff; font: 500 12.5px/1.45 'Noto Sans', sans-serif;
+          padding: 8px 12px; border-radius: 8px; opacity: 0; transition: opacity .15s; max-width: 340px; }
+.sk-tip.on { opacity: 1; }
+ul.descargas { columns: 2; padding-left: 18px; }
+@media (max-width: 700px) { ul.descargas { columns: 1; } }
+footer { border-top: 1px solid var(--linea); margin-top: 40px; padding: 18px 0 30px; color: var(--tenue); font-size: 13px; }
+a { color: var(--acento); }
+.falla { padding: 24px; color: var(--tinta2); }
+</style>
+</head>
+<body>
+<header class="cab"><div class="ancho">
+  <h1>Río Tula: calidad y cantidad del agua</h1>
+  <nav><a href="#calidad">Calidad</a><a href="#cantidad">Cantidad</a><a href="#datos">Datos</a></nav>
+</div></header>
+
+<main class="ancho">
+<section id="resumen">
+  <p class="intro">Resultados de calidad del agua de la Red Nacional de Medición de Calidad del Agua (RENAMECA) y caudales de las estaciones automáticas del río Tula. Actualizado el {{GENERADO}} (hora del centro de México).</p>
+  <div class="cifras" id="cifras"></div>
+</section>
+
+<section id="calidad">
+  <h2>Calidad del agua</h2>
+  <h3>Caudal y calidad, estiaje 2021–2024</h3>
+  <p class="tenue">El grosor de cada flujo es el caudal; el color, la demanda bioquímica de oxígeno (DBO).</p>
+  <div class="controles" role="group" aria-label="Paleta del diagrama">
+    <button type="button" data-paleta="estandar" aria-pressed="true">Paleta estándar</button>
+    <button type="button" data-paleta="daltonismo" aria-pressed="false">Paleta para daltonismo</button>
+  </div>
+  <div class="sk-marco">
+{{SANKEY}}
+  </div>
+
+  <h3>Sitios de monitoreo</h3>
+  <div class="controles">
+    <label>Parámetro <select id="selParam"></select></label>
+    <label>Muestreo <select id="selMuestreo"></select></label>
+  </div>
+  <p class="tenue" id="explicacion"></p>
+  <div class="dos">
+    <div>
+      <div id="mapa"></div>
+      <div class="leyenda" id="leyendaMapa"></div>
+    </div>
+    <div>
+      <div class="controles"><label>Sitio <select id="selSitio"></select></label></div>
+      <div class="grafica"><canvas id="graficaSitio" aria-label="Cambio en el tiempo del sitio seleccionado"></canvas></div>
+      <p class="tenue">Cada punto es una muestra. La línea punteada es el límite de la NOM-001-SEMARNAT-2021, si existe para el parámetro.</p>
+    </div>
+  </div>
+
+  <h3>Cambio entre la primera y la última muestra de cada sitio</h3>
+  <p class="tenue" id="notaCambio"></p>
+  <div class="tabla"><table id="tablaCambio"></table></div>
+</section>
+
+<section id="cantidad">
+  <h2>Cantidad del agua</h2>
+  <p class="intro" id="introCantidad"></p>
+  <h3>Caudal diario por estación</h3>
+  <div class="grafica alta"><canvas id="graficaCaudal" aria-label="Caudal diario por estación"></canvas></div>
+  <p class="tenue">Las estaciones miden el nivel cada 10 minutos; el caudal se estima con su curva gasto-elevación. Se muestra a partir de la fecha en que vale la referencia de nivel actual de cada estación. Haz clic en el nombre de una estación para ocultarla.</p>
+
+  <h3>Balance del periodo común</h3>
+  <div id="balance"></div>
+
+  <h3>Estaciones</h3>
+  <div class="tabla"><table id="tablaEstaciones"></table></div>
+
+  <h3>Revisión de los datos</h3>
+  <div id="revision"></div>
+</section>
+
+<section id="datos">
+  <h2>Datos</h2>
+  <p>Todos los archivos de esta página se pueden descargar. La página se actualiza cada día con las bases que se dejan en Drive:</p>
+  <ul>
+    <li>Calidad: <a id="lnkHoja" href="#">hoja «Datos calidad - Tula - Tableau»</a>.</li>
+    <li>Cantidad: <a id="lnkEstaciones" href="#">carpeta Insumos › Estaciones</a>, con las bases de niveles del SPR-GASIR.</li>
+    <li>Código y procedimiento: <a id="lnkRepo" href="#">repositorio en GitHub</a>.</li>
+  </ul>
+  <h3>Descargas</h3>
+  <ul class="descargas">
+{{DESCARGAS}}
+  </ul>
+</section>
+</main>
+<footer><div class="ancho">Fuentes: RENAMECA (Conagua) para calidad; SPR-GASIR para niveles; curvas gasto-elevación del proyecto. Los caudales son estimados y preliminares.</div></footer>
+<div class="sk-tip" role="tooltip"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const D = {{DATOS}};
+const C = D.calidad, Q = D.cantidad;
+const COL = { bien: '#6aa84f', medio: '#e9c46a', mal: '#c8553d', gris: '#b4bcc0', neutro: '#1f6f8b' };
+const ESTACION_COL = ['#1f6f8b', '#d55e00', '#6aa84f', '#8a6bb8', '#c8553d', '#2b3a40', '#e9a23b'];
+const fmt = (v, d = 2) => { if (v == null || isNaN(v)) return '—'; const k = Math.abs(v) >= 1000 ? 0 : d;
+  return v.toLocaleString('es-MX', { maximumFractionDigits: k, minimumFractionDigits: k }); };
+const fecha = s => { const [a, m, d] = s.slice(0, 10).split('-'); return `${d}/${m}/${a}`; };
+const ms = s => Date.parse(s.slice(0, 10) + 'T12:00:00');
+const el = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+el('lnkHoja').href = D.enlaces.hoja; el('lnkEstaciones').href = D.enlaces.estaciones; el('lnkRepo').href = D.enlaces.repo;
+
+// Cifras de resumen
+(function () {
+  const n = Object.values(C.valores).reduce((a, v) => a + v.length, 0);
+  const sitiosCon = new Set(Object.values(C.valores).flat().map(x => x[0])).size;
+  const est = Object.keys(Q.diarios).length;
+  const fs = Object.values(C.valores).flat().map(x => x[2]).sort();
+  const cifras = [
+    [sitiosCon.toLocaleString('es-MX'), 'sitios de calidad con resultados'],
+    [C.muestreos.length, 'muestreos, del ' + fecha(fs[0]) + ' al ' + fecha(fs[fs.length - 1])],
+    [n.toLocaleString('es-MX'), 'resultados de los parámetros mostrados'],
+    [est, 'estaciones automáticas con caudal estimado'],
+    [fecha(Q.lecturas.hasta), 'última lectura de nivel']];
+  el('cifras').innerHTML = cifras.map(([b, s]) => `<div class="cifra"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+})();
+
+// Sankey
+(function () {
+  const tip = document.querySelector('.sk-tip'), svgs = document.querySelectorAll('.sk-marco svg');
+  const mover = (x, y) => { tip.style.left = Math.min(x + 14, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = Math.max(8, y - tip.offsetHeight - 12) + 'px'; };
+  svgs.forEach(svg => svg.querySelectorAll('.sk-l').forEach(p => {
+    const on = (x, y) => { svg.classList.add('dim'); p.classList.add('hv'); tip.textContent = p.dataset.tip; tip.classList.add('on'); mover(x, y); };
+    const off = () => { svg.classList.remove('dim'); p.classList.remove('hv'); tip.classList.remove('on'); };
+    p.addEventListener('mouseenter', e => on(e.clientX, e.clientY));
+    p.addEventListener('mousemove', e => mover(e.clientX, e.clientY));
+    p.addEventListener('mouseleave', off);
+    p.addEventListener('focus', () => { const r = p.getBoundingClientRect(); on(r.left + r.width / 2, r.top + r.height / 2); });
+    p.addEventListener('blur', off);
+  }));
+  document.querySelectorAll('button[data-paleta]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('button[data-paleta]').forEach(o => o.setAttribute('aria-pressed', o === b));
+    svgs.forEach(s => s.hidden = s.dataset.paleta !== b.dataset.paleta);
+  }));
+})();
+
+// Calidad: mapa, sitio y cambio
+const P = Object.fromEntries(C.parametros.map(p => [p.id, p]));
+const sube = id => id === 'OD_MG/L';   // parámetros en que un valor mayor es mejor
+let param = C.parametros[0].id, muestreo = C.muestreos.length - 1, sitio = null, mapa = null, capa = null, gSitio = null;
+el('selParam').innerHTML = C.parametros.map(p => `<option value="${esc(p.id)}">${esc(p.n)} (${esc(p.u)})</option>`).join('');
+el('selMuestreo').innerHTML = C.muestreos.map((m, i) => `<option value="${i}">${esc(m)}</option>`).join('');
+el('selMuestreo').value = muestreo;
+function colorValor(v, p) {
+  if (p.lim == null) return COL.neutro;
+  if (sube(p.id)) return COL.neutro;
+  return v <= p.lim / 2 ? COL.bien : v <= p.lim ? COL.medio : COL.mal;
+}
+function muestrasSitio(i) { return (C.valores[param] || []).filter(x => x[0] === i).sort((a, b) => a[2] < b[2] ? -1 : 1); }
+function sitiosConDato() { return [...new Set((C.valores[param] || []).map(x => x[0]))].sort((a, b) => C.sitios[a].n.localeCompare(C.sitios[b].n, 'es')); }
+function dibujaMapa() {
+  const p = P[param];
+  el('explicacion').textContent = (p.ex ? p.ex + ' ' : '') + (p.lim != null ? `Límite NOM-001: ${p.lim.toLocaleString('es-MX')} ${p.u}.` : 'Este parámetro no tiene límite en la NOM-001; el color no indica cumplimiento.');
+  el('leyendaMapa').innerHTML = p.lim != null && !sube(p.id)
+    ? `<span><i style="background:${COL.bien}"></i>Hasta la mitad del límite</span><span><i style="background:${COL.medio}"></i>Hasta el límite</span><span><i style="background:${COL.mal}"></i>Arriba del límite</span><span><i style="background:${COL.gris}"></i>Sin dato en este muestreo</span>`
+    : `<span><i style="background:${COL.neutro}"></i>Con dato</span><span><i style="background:${COL.gris}"></i>Sin dato en este muestreo</span>`;
+  if (typeof L === 'undefined') { el('mapa').innerHTML = '<p class="falla">No se pudo cargar el mapa.</p>'; return; }
+  if (!mapa) {
+    mapa = L.map('mapa', { scrollWheelZoom: false });
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', { maxZoom: 16,
+      attribution: 'Mapa base &copy; Esri, HERE, Garmin, OpenStreetMap' }).addTo(mapa);
+  }
+  if (capa) capa.remove();
+  capa = L.layerGroup().addTo(mapa);
+  const ult = {};
+  (C.valores[param] || []).filter(x => x[1] === muestreo).forEach(x => { if (!ult[x[0]] || ult[x[0]][2] < x[2]) ult[x[0]] = x; });
+  const pts = [];
+  sitiosConDato().forEach(i => {
+    const s = C.sitios[i]; if (s.lat == null) return;
+    const x = ult[i];
+    const m = L.circleMarker([s.lat, s.lon], { radius: x ? 7 : 4, weight: 1, color: '#2b3a40', fillOpacity: .9,
+      fillColor: x ? colorValor(x[3], P[param]) : COL.gris });
+    m.bindTooltip(`<b>${esc(s.n)}</b><br>${esc(s.cu)}<br>` + (x ? `${x[4]}${fmt(x[3])} ${esc(P[param].u)} · ${fecha(x[2])}` : 'Sin dato en este muestreo'));
+    m.on('click', () => { sitio = i; el('selSitio').value = i; dibujaSitio(); });
+    m.addTo(capa); pts.push([s.lat, s.lon]);
+  });
+  if (pts.length && !mapa._ajustado) { mapa.fitBounds(pts, { padding: [20, 20] }); mapa._ajustado = true; }
+}
+function dibujaSitio() {
+  const p = P[param], xs = muestrasSitio(sitio);
+  if (typeof Chart === 'undefined') { el('graficaSitio').parentNode.innerHTML = '<p class="falla">No se pudo cargar la gráfica.</p>'; return; }
+  const datos = xs.map(x => ({ x: ms(x[2]), y: x[3], s: x[4], m: C.muestreos[x[1]] }));
+  const ds = [{ label: p.n, data: datos, borderColor: '#1f6f8b', backgroundColor: datos.map(d => colorValor(d.y, p)), pointRadius: 5, borderWidth: 2, tension: 0 }];
+  if (p.lim != null && datos.length) ds.push({ label: 'Límite NOM-001', data: [{ x: datos[0].x, y: p.lim }, { x: datos[datos.length - 1].x, y: p.lim }],
+    borderColor: '#c8553d', borderDash: [6, 4], pointRadius: 0, borderWidth: 1.5 });
+  if (gSitio) gSitio.destroy();
+  gSitio = new Chart(el('graficaSitio'), { type: 'line', data: { datasets: ds }, options: { responsive: true, maintainAspectRatio: false,
+    plugins: { title: { display: true, text: C.sitios[sitio].n, font: { family: 'Noto Sans', size: 13 } }, legend: { labels: { font: { family: 'Noto Sans' } } },
+      tooltip: { callbacks: { title: it => fecha(new Date(it[0].parsed.x).toISOString()), label: it => it.raw.m ? `${it.raw.s || ''}${fmt(it.raw.y)} ${p.u} (${it.raw.m})` : `Límite ${it.raw.y.toLocaleString('es-MX')} ${p.u}` } } },
+    scales: { x: { type: 'linear', ticks: { callback: v => fecha(new Date(v).toISOString()), maxTicksLimit: 6 } }, y: { beginAtZero: true, title: { display: true, text: p.u } } } } });
+}
+function dibujaCambio() {
+  const p = P[param], filas = [];
+  sitiosConDato().forEach(i => {
+    const xs = muestrasSitio(i); if (xs.length < 2) return;
+    const a = xs[0], b = xs[xs.length - 1]; if (a[2] === b[2]) return;
+    filas.push({ i, a, b, d: b[3] - a[3], pct: a[3] ? (b[3] - a[3]) / a[3] : null, n: xs.length });
+  });
+  const mejora = f => sube(param) ? f.d : -f.d;
+  filas.sort((x, y) => mejora(y) - mejora(x));
+  const nm = filas.filter(f => mejora(f) > 0).length, ne = filas.filter(f => mejora(f) < 0).length;
+  el('notaCambio').textContent = `${filas.length} sitios con muestras en al menos dos fechas: ${nm} mejoran y ${ne} empeoran entre la primera y la última muestra. ` +
+    `Ordenados de mayor mejora a mayor deterioro. Haz clic en un sitio para ver su gráfica. Comparar solo dos muestras no basta para hablar de una tendencia.`;
+  el('tablaCambio').innerHTML = `<thead><tr><th>Sitio</th><th>Cuerpo de agua</th><th class="n">Muestras</th><th class="n">Primera</th><th class="n">Última</th><th class="n">Cambio (${esc(p.u)})</th><th class="n">Cambio</th></tr></thead><tbody>` +
+    filas.map(f => `<tr data-i="${f.i}" style="cursor:pointer"><td><span class="marca" style="background:${mejora(f) > 0 ? COL.bien : mejora(f) < 0 ? COL.mal : COL.gris}"></span>${esc(C.sitios[f.i].n)}</td><td>${esc(C.sitios[f.i].cu)}</td><td class="n">${f.n}</td>` +
+      `<td class="n">${f.a[4]}${fmt(f.a[3])}<br><span class="tenue">${fecha(f.a[2])}</span></td><td class="n">${f.b[4]}${fmt(f.b[3])}<br><span class="tenue">${fecha(f.b[2])}</span></td>` +
+      `<td class="n">${f.d > 0 ? '+' : ''}${fmt(f.d)}</td><td class="n">${f.pct == null ? '—' : (f.pct > 0 ? '+' : '') + fmt(f.pct * 100, 0) + '%'}</td></tr>`).join('') + '</tbody>';
+  el('tablaCambio').querySelectorAll('tr[data-i]').forEach(tr => tr.addEventListener('click', () => { sitio = +tr.dataset.i; el('selSitio').value = sitio; dibujaSitio(); el('graficaSitio').scrollIntoView({ behavior: 'smooth', block: 'center' }); }));
+}
+function cambiaParam() {
+  param = el('selParam').value;
+  const ss = sitiosConDato();
+  el('selSitio').innerHTML = ss.map(i => `<option value="${i}">${esc(C.sitios[i].n)}</option>`).join('');
+  if (!ss.includes(sitio)) sitio = ss.reduce((a, i) => muestrasSitio(i).length > muestrasSitio(a).length ? i : a, ss[0]);
+  el('selSitio').value = sitio;
+  dibujaMapa(); dibujaSitio(); dibujaCambio();
+}
+el('selParam').addEventListener('change', cambiaParam);
+el('selMuestreo').addEventListener('change', () => { muestreo = +el('selMuestreo').value; dibujaMapa(); });
+el('selSitio').addEventListener('change', () => { sitio = +el('selSitio').value; dibujaSitio(); });
+cambiaParam();
+
+// Cantidad
+(function () {
+  const R = Object.fromEntries(Q.resumen.map(r => [r.estacion, r]));
+  const conQ = Q.estaciones.filter(e => Q.diarios[e.e]).sort((a, b) => a.orden - b.orden);
+  const r0 = Q.resumen.find(r => r.periodo_comun_desde) || {};
+  el('introCantidad').textContent = `Niveles de ${Q.estaciones.length} estaciones automáticas del ${fecha(Q.lecturas.desde)} al ${fecha(Q.lecturas.hasta)} (${Q.lecturas.n.toLocaleString('es-MX')} lecturas cada 10 minutos). ` +
+    `${conQ.length} tienen curva gasto-elevación para estimar el caudal.`;
+  if (typeof Chart !== 'undefined') {
+    new Chart(el('graficaCaudal'), { type: 'line', data: { datasets: conQ.map((e, k) => ({ label: e.e, data: Q.diarios[e.e].map(d => ({ x: ms(d[0]), y: d[1], n: d[2] })),
+      borderColor: ESTACION_COL[k % ESTACION_COL.length], backgroundColor: ESTACION_COL[k % ESTACION_COL.length], pointRadius: 0, borderWidth: 1.6, tension: 0 })) },
+      options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'nearest', intersect: false },
+        plugins: { legend: { labels: { font: { family: 'Noto Sans' } } }, tooltip: { callbacks: { title: it => fecha(new Date(it[0].parsed.x).toISOString()),
+          label: it => `${it.dataset.label}: ${fmt(it.raw.y)} m³/s (${it.raw.n} lecturas)` } } },
+        scales: { x: { type: 'linear', ticks: { callback: v => fecha(new Date(v).toISOString()), maxTicksLimit: 8 } }, y: { beginAtZero: true, title: { display: true, text: 'm³/s' } } } } });
+  } else el('graficaCaudal').parentNode.innerHTML = '<p class="falla">No se pudo cargar la gráfica.</p>';
+
+  const v = e => R[e] && R[e].caudal_promedio_periodo_comun_m3s !== '' ? +R[e].caudal_promedio_periodo_comun_m3s : null;
+  const portal = conQ.filter(e => e.tramo === 'Portal'), afl = conQ.filter(e => e.tramo === 'Afluente'), rio = conQ.filter(e => e.tramo === 'Río Tula');
+  if (r0.periodo_comun_desde && rio.length) {
+    const sp = portal.reduce((a, e) => a + v(e.e), 0), sa = afl.reduce((a, e) => a + v(e.e), 0);
+    const j = rio[0], z = rio[1];
+    const filas = [...portal.map(e => [e.e, v(e.e), '']), ['Subtotal del Portal', sp, 'b'], ...afl.map(e => [e.e + ' (afluente)', v(e.e), '']),
+      ['Entradas medidas', sp + sa, 'b'], [j.e, v(j.e), ''], [`Sin explicar entre el Portal y ${j.e}`, v(j.e) - sp - sa, 'b']];
+    if (z) filas.push([z.e, v(z.e), ''], [`Sin explicar entre ${j.e} y ${z.e}`, v(z.e) - v(j.e), 'b']);
+    el('balance').innerHTML = `<p class="tenue">Promedios del ${fecha(r0.periodo_comun_desde)} al ${fecha(r0.periodo_comun_hasta)}, cuando todas las estaciones con curva tienen caudal (${(+r0.lecturas_periodo_comun).toLocaleString('es-MX')} lecturas).</p>` +
+      `<div class="tabla" style="max-width:640px"><table><thead><tr><th>Concepto</th><th class="n">Caudal (m³/s)</th></tr></thead><tbody>` +
+      filas.map(([n, x, b]) => `<tr${b ? ' style="font-weight:700"' : ''}><td>${esc(n)}</td><td class="n">${fmt(x)}</td></tr>`).join('') + '</tbody></table></div>' +
+      `<div class="aviso">Balance preliminar. Faltan los caudales de la presa Requena, de la PTAR Atotonilco (agua recibida, enviada a riego y devuelta al río) y de otras aportaciones y extracciones del mismo periodo. ` +
+      `Un valor sin explicar positivo significa que en la estación de aguas abajo se estima más agua que la que entra por las estaciones de aguas arriba; puede deberse a esos datos faltantes o a las curvas y referencias de nivel, que no se han comprobado con aforos.</div>`;
+  } else el('balance').innerHTML = '<p class="tenue">No hay un periodo en que todas las estaciones con curva tengan caudal.</p>';
+
+  el('tablaEstaciones').innerHTML = `<thead><tr><th>Estación</th><th>Tramo</th><th>Referencia de nivel desde</th><th class="n">Lecturas de nivel</th><th class="n">Lecturas con caudal</th><th class="n">Promedio en el periodo común (m³/s)</th><th>Nota</th></tr></thead><tbody>` +
+    Q.estaciones.map(e => { const r = R[e.e] || {}; return `<tr><td>${esc(e.e)}</td><td>${esc(e.tramo || '—')}</td><td>${e.desde ? fecha(e.desde) + ' ' + e.desde.slice(11) : '—'}</td>` +
+      `<td class="n">${(+r.lecturas_nivel || 0).toLocaleString('es-MX')}</td><td class="n">${(+r.lecturas_caudal || 0).toLocaleString('es-MX')}</td><td class="n">${r.caudal_promedio_periodo_comun_m3s ? fmt(+r.caudal_promedio_periodo_comun_m3s) : '—'}</td><td>${esc(e.nota)}</td></tr>`; }).join('') + '</tbody>';
+
+  const criticos = Q.revision.filter(r => r.tipo.endsWith('revisar') || r.tipo === 'Sin curva' || r.tipo === 'Bases con valores distintos');
+  const cuenta = {};
+  Q.revision.forEach(r => { const k = r.tipo.replace(': revisar', ''); cuenta[k] = (cuenta[k] || 0) + 1; });
+  el('revision').innerHTML = `<p class="tenue">Al cargar cada base se revisan huecos, saltos de nivel, picos y niveles fuera de la curva. Observaciones registradas: ` +
+    Object.entries(cuenta).map(([k, n]) => `${esc(k.toLowerCase())} (${n})`).join(', ') + '.</p>' +
+    (criticos.length ? `<div class="tabla"><table><thead><tr><th>Estación</th><th>Por revisar</th><th>Desde</th><th>Detalle</th></tr></thead><tbody>` +
+      criticos.map(r => `<tr><td>${esc(r.estacion)}</td><td>${esc(r.tipo.replace(': revisar', ''))}</td><td>${esc(r.desde)}</td><td>${esc(r.detalle)}</td></tr>`).join('') + '</tbody></table></div>'
+      : '<p>No hay observaciones pendientes de revisar.</p>');
+})();
+</script>
+</body>
+</html>

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import csv
 import datetime
+import os
 import re
 import shutil
 import subprocess
@@ -420,7 +421,7 @@ def exportar_png(svg: Path, png: Path, ancho: int, alto: int, escala: int = 3) -
             "--no-first-run", "--no-default-browser-check", f"--user-data-dir={perfil}",
             f"--force-device-scale-factor={escala}", f"--window-size={ancho},{alto}",
             f"--screenshot={png.resolve()}", svg.resolve().as_uri(),
-        ], check=True, capture_output=True, timeout=120)
+        ] + (["--no-sandbox"] if os.name != "nt" else []), check=True, capture_output=True, timeout=120)
     if not png.exists():
         raise RuntimeError(f"El navegador no generó {png}")
 
