@@ -516,3 +516,62 @@ def valor_censurado(texto: str) -> tuple[float | None, str]:
     if not m:
         return None, ""
     return float(m.group(2)), m.group(1) or ""
+
+
+# ─── Estaciones automáticas (SPR-GASIR) ──────────────────────────────────────
+
+
+def leer_niveles_gasir(ruta: Path) -> tuple[list[str], list[tuple[datetime.datetime, list[float | None]]]]:
+    """Lee la hoja Registro de una base de niveles del SPR-GASIR.
+
+    Fila 1: nombre de cada estación. Fila 2: «Fecha» y unidades. Desde la fila 3:
+    fecha y hora (número de serie de Excel) y el nivel de cada estación.
+    Devuelve (estaciones, [(fecha_hora, niveles)]); un nivel vacío o no numérico es None.
+    """
+    libro = leer_xlsx(ruta)
+    if "Registro" not in libro:
+        raise ValueError(f"{Path(ruta).name}: no tiene la hoja Registro")
+    filas = libro["Registro"]
+    if len(filas) < 3 or not filas[1] or filas[1][0].strip().lower() != "fecha":
+        raise ValueError(f"{Path(ruta).name}: la hoja Registro no tiene el formato esperado (fila 2 debe empezar con «Fecha»)")
+    estaciones = [x.strip() for x in filas[0][1:]]
+    while estaciones and not estaciones[-1]:
+        estaciones.pop()
+    origen = datetime.datetime(1899, 12, 30)
+    lecturas = []
+    for f in filas[2:]:
+        if not f or not f[0]:
+            continue
+        t = origen + datetime.timedelta(days=float(f[0]), seconds=30)
+        t = t.replace(second=0, microsecond=0)
+        f = f + [""] * (len(estaciones) + 1)
+        lecturas.append((t, [valor_censurado(x)[0] if not valor_censurado(x)[1] else None
+                             for x in f[1:len(estaciones) + 1]]))
+    return estaciones, lecturas
+
+
+def leer_curvas(ruta: Path) -> dict[str, tuple[float, list[float]]]:
+    """Lee curvas.csv (curva, elevacion_msnm, caudal_m3s) con un punto por centímetro.
+
+    Devuelve {curva: (elevación del fondo, [caudal en cada centímetro desde el fondo])}.
+    """
+    puntos: dict[str, list[tuple[float, float]]] = {}
+    for f in _leer_csv(ruta):
+        puntos.setdefault(f["curva"], []).append((float(f["elevacion_msnm"]), float(f["caudal_m3s"])))
+    curvas = {}
+    for c, p in puntos.items():
+        p.sort()
+        curvas[c] = (p[0][0], [q for _, q in p])
+    return curvas
+
+
+def nivel_a_caudal(curva: tuple[float, list[float]], nivel: float | None) -> float | None:
+    """Caudal de la curva para un nivel (msnm), redondeado al centímetro.
+
+    Devuelve None si el nivel falta o queda fuera de la curva.
+    """
+    if nivel is None:
+        return None
+    fondo, caudales = curva
+    i = int(round((round(nivel + 1e-9, 2) - fondo) * 100))
+    return caudales[i] if 0 <= i < len(caudales) else None

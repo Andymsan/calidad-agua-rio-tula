@@ -1,0 +1,52 @@
+﻿estacion,tipo,desde,hasta,lecturas,detalle
+TEO,Pico de nivel,2026-03-26 09:20,2026-03-26 09:30,2,2104.13 → 2008.86 msnm. El nivel regresa en menos de 3 días: crecida o lectura errónea
+TEO,Debajo del fondo de la curva,2026-03-26 09:30,2026-03-26 09:30,1,Curva de 2102.01 a 2110.50 msnm; no se calcula caudal
+TEO,Pico de nivel,2026-03-26 09:30,2026-03-26 09:40,2,2008.86 → 2104.28 msnm. El nivel regresa en menos de 3 días: crecida o lectura errónea
+El Salto,Antes de la referencia actual,2026-01-23 07:00,2026-06-12 11:10,18475,No se usan; la referencia de nivel vale desde 2026-06-12 11:20
+El Salto,Hueco,2026-03-26 16:50,2026-03-27 08:00,0,15.2 h sin lecturas
+El Salto,Hueco,2026-03-27 11:50,2026-03-31 09:00,0,93.2 h sin lecturas
+El Salto,Hueco,2026-03-31 19:50,2026-04-06 06:00,0,130.2 h sin lecturas
+El Salto,Hueco,2026-04-16 15:50,2026-04-17 04:00,0,12.2 h sin lecturas
+El Salto,Hueco,2026-06-08 11:50,2026-06-09 16:20,0,28.5 h sin lecturas
+El Salto,Salto de nivel anterior a la referencia,2026-06-09 16:50,2026-06-09 17:00,2,2103.02 → 2096.55 msnm
+El Salto,Salto de nivel anterior a la referencia,2026-06-12 11:10,2026-06-12 11:20,2,2096.47 → 2098.69 msnm
+TEC,Pico de nivel,2026-08-18 17:40,2026-08-18 17:50,2,2093.40 → 2094.45 msnm. El nivel regresa en menos de 3 días: crecida o lectura errónea
+TEC,Pico de nivel,2026-09-21 00:20,2026-09-21 00:30,2,2093.71 → 2094.92 msnm. El nivel regresa en menos de 3 días: crecida o lectura errónea
+Tlautla,Antes de la referencia actual,2026-01-23 06:00,2026-06-19 14:10,18171,No se usan; la referencia de nivel vale desde 2026-06-19 14:20
+Tlautla,Salto de nivel anterior a la referencia,2026-02-06 16:30,2026-02-06 16:40,2,2000.11 → 2043.38 msnm
+Tlautla,Hueco,2026-03-26 16:50,2026-03-27 08:00,0,15.2 h sin lecturas
+Tlautla,Hueco,2026-03-27 11:50,2026-03-31 09:00,0,93.2 h sin lecturas
+Tlautla,Hueco,2026-03-31 19:50,2026-04-06 06:00,0,130.2 h sin lecturas
+Tlautla,Hueco,2026-04-16 15:50,2026-04-17 04:00,0,12.2 h sin lecturas
+Tlautla,Hueco,2026-06-08 21:30,2026-06-19 13:30,0,256.0 h sin lecturas
+Tlautla,Salto de nivel anterior a la referencia,2026-06-19 13:40,2026-06-19 13:50,2,2043.31 → 2000.07 msnm
+Tlautla,Salto de nivel anterior a la referencia,2026-06-19 14:10,2026-06-19 14:20,2,2000.06 → 2048.55 msnm
+Tlautla,Pico de nivel,2026-07-20 02:10,2026-07-20 02:20,2,2048.78 → 2049.79 msnm. El nivel regresa en menos de 3 días: crecida o lectura errónea
+Tlautla,Pico de nivel,2026-07-20 02:30,2026-07-20 02:40,2,2049.02 → 2050.19 msnm. El nivel regresa en menos de 3 días: crecida o lectura errónea
+Tlautla,Pico de nivel,2026-07-23 06:40,2026-07-23 06:50,2,2048.88 → 2050.01 msnm. El nivel regresa en menos de 3 días: crecida o lectura errónea
+Tlautla,Pico de nivel,2026-07-23 06:50,2026-07-23 07:00,2,2050.01 → 2051.98 msnm. El nivel regresa en menos de 3 días: crecida o lectura errónea
+Tlautla,Pico de nivel,2026-07-23 07:00,2026-07-23 07:10,2,2051.98 → 2048.55 msnm. El nivel regresa en menos de 3 días: crecida o lectura errónea
+Tlautla,Pico de nivel,2026-07-23 18:00,2026-07-23 18:10,2,2048.99 → 2050.14 msnm. El nivel regresa en menos de 3 días: crecida o lectura errónea
+Tlautla,Pico de nivel,2026-07-23 18:10,2026-07-23 18:20,2,2050.14 → 2048.61 msnm. El nivel regresa en menos de 3 días: crecida o lectura errónea
+Tlautla,Pico de nivel,2026-07-25 19:10,2026-07-25 19:20,2,2049.28 → 2050.85 msnm. El nivel regresa en menos de 3 días: crecida o lectura errónea
+Tlautla,Pico de nivel,2026-07-25 19:20,2026-07-25 19:30,2,2050.85 → 2048.49 msnm. El nivel regresa en menos de 3 días: crecida o lectura errónea
+Jasso,Antes de la referencia actual,2026-01-23 06:00,2026-02-06 15:00,2059,No se usan; la referencia de nivel vale desde 2026-02-06 15:10
+Jasso,Salto de nivel anterior a la referencia,2026-02-06 15:00,2026-02-06 15:10,2,2000.32 → 2039.62 msnm
+Jasso,Hueco,2026-03-26 16:50,2026-03-27 08:00,0,15.2 h sin lecturas
+Jasso,Hueco,2026-03-27 11:50,2026-03-31 09:00,0,93.2 h sin lecturas
+Jasso,Hueco,2026-03-31 19:50,2026-04-06 06:00,0,130.2 h sin lecturas
+Jasso,Hueco,2026-04-16 15:50,2026-04-17 04:00,0,12.2 h sin lecturas
+Jasso,Pico de nivel,2026-06-04 21:50,2026-06-04 22:00,2,2039.82 → 2040.92 msnm. El nivel regresa en menos de 3 días: crecida o lectura errónea
+Zaragoza,Antes de la referencia actual,2026-01-23 06:00,2026-02-06 13:30,2050,No se usan; la referencia de nivel vale desde 2026-02-06 13:40
+Zaragoza,Salto de nivel anterior a la referencia,2026-02-06 13:30,2026-02-06 13:40,2,2011.23 → 2016.34 msnm
+Zaragoza,Pico de nivel,2026-03-09 16:30,2026-03-09 16:40,2,2016.18 → 2018.03 msnm. El nivel regresa en menos de 3 días: crecida o lectura errónea
+Zaragoza,Pico de nivel,2026-03-09 16:40,2026-03-09 16:50,2,2018.03 → 2016.18 msnm. El nivel regresa en menos de 3 días: crecida o lectura errónea
+Zaragoza,Hueco,2026-03-26 16:50,2026-03-27 08:00,0,15.2 h sin lecturas
+Zaragoza,Hueco,2026-03-27 11:50,2026-03-31 09:00,0,93.2 h sin lecturas
+Zaragoza,Hueco,2026-03-31 19:50,2026-04-06 06:00,0,130.2 h sin lecturas
+Zaragoza,Hueco,2026-04-16 15:50,2026-04-17 04:00,0,12.2 h sin lecturas
+Río Tula 1,Sin curva,2026-08-26 12:00,2026-10-19 14:50,7794,"No se calcula caudal. Si es una estación nueva, agréguela a estaciones.csv y curvas.csv"
+Río Tula 1,Pico de nivel,2026-10-14 14:30,2026-10-14 14:40,2,0.23 → 1310.72 msnm. El nivel regresa en menos de 3 días: crecida o lectura errónea
+Río Tula 1,Pico de nivel,2026-10-14 14:40,2026-10-14 14:50,2,1310.72 → 0.25 msnm. El nivel regresa en menos de 3 días: crecida o lectura errónea
+Río Tula 1,Pico de nivel,2026-10-15 16:20,2026-10-15 16:30,2,0.23 → 1310.72 msnm. El nivel regresa en menos de 3 días: crecida o lectura errónea
+Río Tula 1,Pico de nivel,2026-10-15 16:30,2026-10-15 16:40,2,1310.72 → 0.24 msnm. El nivel regresa en menos de 3 días: crecida o lectura errónea

@@ -10,8 +10,11 @@ datos/
   flujos.csv       origen, destino, caudal_m3s, dbo_mgL, periodo, fuente
   gerencia/        bases de la Gerencia de Calidad del Agua (sin procesar)
   calidad/         bases integradas (generadas por importar_datos.py)
+  gasir/           bases de niveles de las estaciones automáticas, descargadas de Drive
+  cantidad/        estaciones, curvas, niveles, caudales y revisión (importar_estaciones.py)
 herramientas.py    lectura de CSV y Excel, validación, escala de color, geometría y exportación
 importar_datos.py  integra las bases de la gerencia
+sincronizar_estaciones.py, importar_estaciones.py, importar_curvas.py  estaciones de cantidad
 sankey.py          genera el Sankey
 salida/            HTML, SVG, PNG y CSV para Tableau
 referencia/        versión anterior (sitio rio-tula) y sus estilos
@@ -40,6 +43,33 @@ El script imprime el balance de entradas y salidas de cada nodo intermedio antes
 | `parametros.csv` | nombre, unidad, categoría, explicación y límite NOM-001 |
 
 Fuentes: histórico 2024–2025 (libro de Tableau) y primera campaña 2026. Un registro se considera duplicado si comparte sitio y fecha con otro y coinciden todos los parámetros medidos en ambos; los dos se combinan en una sola muestra, sin perder los parámetros medidos en uno solo. Registros del mismo sitio y fecha con valores distintos se conservan como muestras separadas. Estiaje = noviembre a abril; lluvias = mayo a octubre.
+
+## Estaciones automáticas de cantidad (SPR-GASIR)
+
+Cada base nueva de niveles se deja en la carpeta de Drive **Insumos › Estaciones**, con el mismo formato que «Historico Niveles Tula» (hoja Registro, una lectura cada 10 minutos). Después:
+
+```
+python sincronizar_estaciones.py
+python importar_estaciones.py
+```
+
+`sincronizar_estaciones.py` descarga las bases nuevas o cambiadas a `datos/gasir/` y quita las que ya no están en Drive. `importar_estaciones.py` las une por fecha y hora sin duplicar lecturas (si dos bases difieren, gana la que termina después) y genera en `datos/cantidad/`:
+
+| Archivo | Contenido |
+|---|---|
+| `niveles.csv` | nivel de cada estación cada 10 minutos (msnm) |
+| `caudales_diarios.csv` | caudal promedio, mínimo y máximo por día y estación, con el número de lecturas |
+| `resumen_estaciones.csv` | lecturas por estación y caudal promedio en el periodo común de todas las estaciones con curva |
+| `revision.csv` | huecos, saltos de nivel, picos, niveles fuera de la curva y lecturas anteriores a la referencia |
+
+El caudal se estima con las curvas gasto-elevación de `curvas.csv` (nivel redondeado al centímetro). Solo se calcula desde la fecha `referencia_desde` de `estaciones.csv`, porque antes de esa fecha la referencia de nivel de la estación era otra.
+
+Al terminar, el importador lista lo que hay que revisar:
+
+- **Cambio de nivel que se mantiene**: el nivel salta más de 1 m y no regresa en 3 días. Si es un cambio de referencia del sensor, se actualiza `referencia_desde` de esa estación.
+- **Sin curva**: estación sin curva gasto-elevación. Si es nueva, se agrega a `estaciones.csv`; su curva, a `curvas.csv`.
+
+Los picos que regresan en menos de 3 días se registran en `revision.csv` sin detener el proceso. `python importar_curvas.py` vuelve a copiar las curvas desde el archivo maestro cuando cambien.
 
 ## Datos del Sankey
 
