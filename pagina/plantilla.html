@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Río Tula: calidad y cantidad del agua</title>
-<meta name="description" content="Calidad del agua y caudales de las estaciones automáticas del río Tula.">
+<title>{{TITULO}}</title>
+<meta name="description" content="<!--calidad-->Calidad del agua y caudales<!--/calidad--><!--sin-calidad-->Caudales<!--/sin-calidad--> de las estaciones automáticas del río Tula.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -77,24 +77,24 @@ a { color: var(--acento); }
 </head>
 <body>
 <header class="cab"><div class="ancho">
-  <h1>Río Tula: calidad y cantidad del agua</h1>
-  <nav><a href="#flujo">Flujo</a><a href="#calidad">Calidad</a><a href="#cantidad">Cantidad</a><a href="#datos">Datos</a></nav>
+  <h1>{{TITULO}}</h1>
+  <nav><a href="#flujo">Flujo</a><!--calidad--><a href="#calidad">Calidad</a><!--/calidad--><a href="#cantidad">Cantidad</a><a href="#datos">Datos</a></nav>
 </div></header>
 
 <main class="ancho">
 <section id="resumen">
-  <p class="intro">Resultados de calidad del agua de la Red Nacional de Medición de Calidad del Agua (RENAMECA) y caudales de las estaciones automáticas del río Tula. Actualizado el {{GENERADO}} (hora del centro de México).</p>
+  <p class="intro"><!--calidad-->Resultados de calidad del agua de la Red Nacional de Medición de Calidad del Agua (RENAMECA) y caudales<!--/calidad--><!--sin-calidad-->Caudales<!--/sin-calidad--> de las estaciones automáticas del río Tula. Actualizado el {{GENERADO}} (hora del centro de México).</p>
   <div class="cifras" id="cifras"></div>
 </section>
 
 <section id="flujo">
   <h2>El río como flujo</h2>
-  <p class="intro">Caudal que miden las estaciones automáticas, del Portal de Salida hasta Zaragoza. El grosor de cada flujo es el caudal promedio del periodo; el color, la demanda bioquímica de oxígeno (DBO) del sitio de monitoreo más cercano.</p>
+  <p class="intro">Caudal que miden las estaciones automáticas, del Portal de Salida hasta Zaragoza. El grosor de cada flujo es el caudal promedio del periodo<!--calidad-->; el color, la demanda bioquímica de oxígeno (DBO) del sitio de monitoreo más cercano<!--/calidad-->.</p>
   <div class="controles" id="periodos" role="group" aria-label="Periodo"></div>
   <div class="fl-marco"><svg id="flujoSvg" viewBox="0 0 1060 470" role="img" aria-label="Diagrama de flujo de caudales del río Tula"></svg></div>
   <div class="leyenda fl-ley">
-    <span class="fl-esc"><span>DBO (mg/L)</span><span class="fl-grad"></span><span class="fl-marcas"><b>20</b><b>50</b><b>100</b><b>150</b></span></span>
-    <span><i class="fl-cuadro" style="background:#b4bcc0"></i>Sin dato de DBO</span>
+    <!--calidad--><span class="fl-esc"><span>DBO (mg/L)</span><span class="fl-grad"></span><span class="fl-marcas"><b>20</b><b>50</b><b>100</b><b>150</b></span></span>
+    <span><i class="fl-cuadro" style="background:#b4bcc0"></i>Sin dato de DBO</span><!--/calidad-->
     <span><i class="fl-cuadro fl-raya"></i>Sin explicar</span>
     <span><i class="fl-cuadro" style="border:1px dashed #4a5459;background:none"></i>Sin dato de 2026 (tamaño: promedio de años anteriores)</span>
   </div>
@@ -102,7 +102,7 @@ a { color: var(--acento); }
   <p class="tenue" id="flujoNota"></p>
 </section>
 
-<section id="calidad">
+<!--calidad--><section id="calidad">
   <h2>Calidad del agua</h2>
   <h3>Referencia: caudal y calidad, estiaje 2021–2024</h3>
   <p class="tenue">El grosor de cada flujo es el caudal; el color, la demanda bioquímica de oxígeno (DBO).</p>
@@ -135,7 +135,7 @@ a { color: var(--acento); }
   <h3>Cambio entre la primera y la última muestra de cada sitio</h3>
   <p class="tenue" id="notaCambio"></p>
   <div class="tabla"><table id="tablaCambio"></table></div>
-</section>
+</section><!--/calidad-->
 
 <section id="cantidad">
   <h2>Cantidad del agua</h2>
@@ -158,7 +158,7 @@ a { color: var(--acento); }
   <h2>Datos</h2>
   <p>Todos los archivos de esta página se pueden descargar. La página se actualiza cada día con las bases que se dejan en Drive:</p>
   <ul>
-    <li>Calidad: <a id="lnkHoja" href="#">hoja «Datos calidad - Tula - Tableau»</a>.</li>
+    <!--calidad--><li>Calidad: <a id="lnkHoja" href="#">hoja «Datos calidad - Tula - Tableau»</a>.</li><!--/calidad-->
     <li>Cantidad: <a id="lnkEstaciones" href="#">carpeta Insumos › Estaciones</a>, con las bases de niveles del SPR-GASIR.</li>
     <li>Código y procedimiento: <a id="lnkRepo" href="#">repositorio en GitHub</a>.</li>
   </ul>
@@ -168,7 +168,7 @@ a { color: var(--acento); }
   </ul>
 </section>
 </main>
-<footer><div class="ancho">Fuentes: RENAMECA (Conagua) para calidad; SPR-GASIR para niveles; curvas gasto-elevación del proyecto. Los caudales son estimados y preliminares.</div></footer>
+<footer><div class="ancho">Fuentes: <!--calidad-->RENAMECA (Conagua) para calidad; <!--/calidad-->SPR-GASIR para niveles; curvas gasto-elevación del proyecto. Los caudales son estimados y preliminares.</div></footer>
 <div class="sk-tip" role="tooltip"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -184,23 +184,24 @@ const fecha = s => { const [a, m, d] = s.slice(0, 10).split('-'); return `${d}/$
 const ms = s => Date.parse(s.slice(0, 10) + 'T12:00:00');
 const el = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-el('lnkHoja').href = D.enlaces.hoja; el('lnkEstaciones').href = D.enlaces.estaciones; el('lnkRepo').href = D.enlaces.repo;
+/*calidad*/el('lnkHoja').href = D.enlaces.hoja;/*/calidad*/ el('lnkEstaciones').href = D.enlaces.estaciones; el('lnkRepo').href = D.enlaces.repo;
 
 // Cifras de resumen
 (function () {
-  const n = Object.values(C.valores).reduce((a, v) => a + v.length, 0);
-  const sitiosCon = new Set(Object.values(C.valores).flat().map(x => x[0])).size;
   const est = Object.keys(Q.diarios).length;
-  const fs = Object.values(C.valores).flat().map(x => x[2]).sort();
+  /*calidad*/const n = Object.values(C.valores).reduce((a, v) => a + v.length, 0);
+  const sitiosCon = new Set(Object.values(C.valores).flat().map(x => x[0])).size;
+  const fs = Object.values(C.valores).flat().map(x => x[2]).sort();/*/calidad*/
   const cifras = [
-    [sitiosCon.toLocaleString('es-MX'), 'sitios de calidad con resultados'],
+    /*calidad*/[sitiosCon.toLocaleString('es-MX'), 'sitios de calidad con resultados'],
     [C.muestreos.length, 'muestreos, del ' + fecha(fs[0]) + ' al ' + fecha(fs[fs.length - 1])],
-    [n.toLocaleString('es-MX'), 'resultados de los parámetros mostrados'],
+    [n.toLocaleString('es-MX'), 'resultados de los parámetros mostrados'],/*/calidad*/
     [est, 'estaciones automáticas con caudal estimado'],
     [fecha(Q.lecturas.hasta), 'última lectura de nivel']];
   el('cifras').innerHTML = cifras.map(([b, s]) => `<div class="cifra"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
 })();
 
+/*calidad*/
 // Sankey
 (function () {
   const tip = document.querySelector('.sk-tip'), svgs = document.querySelectorAll('.sk-marco svg');
@@ -220,8 +221,10 @@ el('lnkHoja').href = D.enlaces.hoja; el('lnkEstaciones').href = D.enlaces.estaci
   }));
 })();
 
+/*/calidad*/
 // Flujo del río
 const colorDbo = v => {
+  if (D.flujo.calidad === false) return '#4f86a6';
   if (v == null) return '#b4bcc0';
   const mez = (a, b, t) => '#' + [0, 2, 4].map(i => Math.round(parseInt(a.substr(i + 1, 2), 16) + (parseInt(b.substr(i + 1, 2), 16) - parseInt(a.substr(i + 1, 2), 16)) * t).toString(16).padStart(2, '0')).join('');
   if (v <= 50) return '#6aa84f';
@@ -250,8 +253,8 @@ const colorDbo = v => {
     n.addEventListener('mousemove', e => mover(e.clientX, e.clientY));
     n.addEventListener('mouseleave', () => { svg.classList.remove('dim'); n.classList.remove('hv'); tip.classList.remove('on'); });
   };
-  const dboTxt = e => { const s = F.estaciones[e]; if (!s || !s.dbo) return 'DBO sin dato';
-    return `DBO ${s.dbo.signo}${fmt(s.dbo.valor, 1)} mg/L en ${s.nombre_sitio.toLowerCase()} (${fecha(s.dbo.fecha)}, a ${s.km < 1 ? Math.round(s.km * 1000) + ' m' : fmt(s.km, 1) + ' km'})`; };
+  const dboTxt = e => { if (F.calidad === false) return ''; const s = F.estaciones[e]; if (!s || !s.dbo) return ' · DBO sin dato';
+    return ` · DBO ${s.dbo.signo}${fmt(s.dbo.valor, 1)} mg/L en ${s.nombre_sitio.toLowerCase()} (${fecha(s.dbo.fecha)}, a ${s.km < 1 ? Math.round(s.km * 1000) + ' m' : fmt(s.km, 1) + ' km'})`; };
   function banda(x0, y0, x1, y1, w, relleno, txt) {
     const xm = (x0 + x1) / 2, g = Math.max(w, 1.2);
     const p = mk('path', { d: `M${x0},${y0} C${xm},${y0} ${xm},${y1} ${x1},${y1} L${x1},${y1 + g} C${xm},${y1 + g} ${xm},${y0 + g} ${x0},${y0 + g} Z`, fill: relleno, class: 'fl-b' });
@@ -282,7 +285,7 @@ const colorDbo = v => {
     let y = TOP, yPortal = TOP;
     portal.forEach(e => {
       const h = q[e] * k; nodo(X.est, y, h);
-      banda(X.est + NW, y, X.portal, yPortal, h, colorDbo(dboEst(e)), `${e} → Portal de Salida · ${fmt(q[e])} m³/s · ${dboTxt(e)}`);
+      banda(X.est + NW, y, X.portal, yPortal, h, colorDbo(dboEst(e)), `${e} → Portal de Salida · ${fmt(q[e])} m³/s${dboTxt(e)}`);
       texto(X.est - 8, y + Math.max(h, 2) / 2 - 2, 'end', e, fmt(q[e]) + ' m³/s');
       y += Math.max(h, 2) + 22; yPortal += h;
     });
@@ -291,7 +294,7 @@ const colorDbo = v => {
     // Portal → Jasso
     const pj = d1 >= 0 ? sp : Math.max(sp + d1, 0);
     banda(X.portal + NW, TOP, X.jasso, TOP, pj * k, colorDbo(dboPortal),
-      `Portal de Salida → ${J} · ${fmt(pj)} m³/s · DBO ${dboPortal == null ? 'sin dato' : fmt(dboPortal, 0) + ' mg/L (promedio de TEC, TEO y El Salto ponderado por caudal)'}`);
+      `Portal de Salida → ${J} · ${fmt(pj)} m³/s` + (F.calidad === false ? '' : ` · DBO ${dboPortal == null ? 'sin dato' : fmt(dboPortal, 0) + ' mg/L (promedio de TEC, TEO y El Salto ponderado por caudal)'}`));
     let yEnt = TOP + pj * k, yMed = TOP + pj * k + 46;
     const enJasso = (nombre, val, relleno, txt, etiqueta) => {
       const h = val * k; nodo(X.med, yMed, h);
@@ -299,7 +302,7 @@ const colorDbo = v => {
       texto(X.med - 8, yMed + Math.max(h, 2) / 2 - 2, 'end', nombre, etiqueta);
       yEnt += h; yMed += Math.max(h, 2) + 34;
     };
-    afl.forEach(e => enJasso(e, q[e], colorDbo(dboEst(e)), `${e} → ${J} · ${fmt(q[e])} m³/s · ${dboTxt(e)}`, fmt(q[e]) + ' m³/s'));
+    afl.forEach(e => enJasso(e, q[e], colorDbo(dboEst(e)), `${e} → ${J} · ${fmt(q[e])} m³/s${dboTxt(e)}`, fmt(q[e]) + ' m³/s'));
     const hR = rq ? rq.valor * k : 0; nodo(X.med, yMed, hR, true);
     pendiente(X.med + NW, yMed + 6, X.jasso, yEnt, `Presa Requena → ${J} · falta el caudal de 2026` + (rq ? ` · referencia ${refTxt(rq)}: ${fmt(rq.valor)} m³/s` : ''));
     texto(X.med - 8, yMed + 4, 'end', 'Presa Requena', rq ? `ref. ${rq.desde}–${rq.hasta}: ${fmt(rq.valor)} m³/s` : 'falta el dato'); yMed += Math.max(hR, 12) + 34;
@@ -318,7 +321,7 @@ const colorDbo = v => {
     if (Z) {
       const hZ = q[Z] * k; nodo(X.zar, TOP, hZ); texto(X.zar + NW + 8, TOP + hZ / 2 - 2, 'start', Z, fmt(q[Z]) + ' m³/s');
       const jz = d2 >= 0 ? q[J] : q[Z];
-      banda(X.jasso + NW, TOP, X.zar, TOP, jz * k, colorDbo(dboEst(J)), `${J} → ${Z} · ${fmt(jz)} m³/s · ${dboTxt(J)}`);
+      banda(X.jasso + NW, TOP, X.zar, TOP, jz * k, colorDbo(dboEst(J)), `${J} → ${Z} · ${fmt(jz)} m³/s${dboTxt(J)}`);
       const yd = TOP + Math.max(hJ, jz * k) + 40, h = Math.abs(d2) * k; nodo(X.d2, yd, h);
       if (d2 >= 0) banda(X.d2 + NW, yd, X.zar, TOP + jz * k, h, 'url(#flRaya)', `Sin explicar · ${fmt(d2)} m³/s más en ${Z} que en ${J}`);
       else banda(X.jasso + NW, TOP + jz * k, X.d2, yd, h, 'url(#flRaya)', `Sin explicar · ${fmt(-d2)} m³/s menos en ${Z} que en ${J}`);
@@ -331,10 +334,11 @@ const colorDbo = v => {
       (rq && neta != null ? `<br>Con los promedios de ${esc(refTxt(ar))} para lo que falta (Requena ${fmt(rq.valor)} m³/s; Atotonilco toma ${fmt(neta)} m³/s netos), en ${esc(J)} se esperarían <b>${fmt(sp + sa + rq.valor - neta)} m³/s</b>, no ${fmt(q[J])}: la diferencia sube a <b>${fmt(q[J] - (sp + sa + rq.valor - neta))} m³/s</b>. Conviene revisar con aforos las curvas de las estaciones.` : '');
   }
   el('flujoNota').textContent = 'Los caudales se estiman con el nivel de cada estación y su curva gasto-elevación; no se han comprobado con aforos. Para la presa Requena y la PTAR Atotonilco no hay dato de 2026: los recuadros punteados muestran su promedio de años anteriores, solo como referencia. ' +
-    'La DBO es la muestra más reciente del sitio de monitoreo ligado a cada estación y no coincide en fecha con los caudales. Pasa el cursor sobre un flujo para ver el detalle.';
+    (F.calidad === false ? '' : 'La DBO es la muestra más reciente del sitio de monitoreo ligado a cada estación y no coincide en fecha con los caudales. ') + 'Pasa el cursor sobre un flujo para ver el detalle.';
   dibuja();
 })();
 
+/*calidad*/
 // Calidad: mapa, sitio y cambio
 const P = Object.fromEntries(C.parametros.map(p => [p.id, p]));
 const sube = id => id === 'OD_MG/L';   // parámetros en que un valor mayor es mejor
@@ -421,6 +425,7 @@ el('selMuestreo').addEventListener('change', () => { muestreo = +el('selMuestreo
 el('selSitio').addEventListener('change', () => { sitio = +el('selSitio').value; dibujaSitio(); });
 cambiaParam();
 
+/*/calidad*/
 // Cantidad
 (function () {
   const R = Object.fromEntries(Q.resumen.map(r => [r.estacion, r]));

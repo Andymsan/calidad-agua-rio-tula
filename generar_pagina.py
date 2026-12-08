@@ -4,6 +4,7 @@ import argparse
 import csv
 import datetime as dt
 import json
+import re
 import shutil
 import statistics as st
 import sys
@@ -20,6 +21,8 @@ CANTIDAD = BASE / "datos" / "cantidad"
 HOJA_CALIDAD = "https://docs.google.com/spreadsheets/d/1JmTnOfDZA8GSx9NyVz3s57x9MySb9bF3ZSmLdEv9fjs/edit"
 CARPETA_ESTACIONES = "https://drive.google.com/drive/folders/11bVrt0TpFmuOulOY1lze0myIv94iNP9t"
 REPOSITORIO = "https://github.com/Andymsan/calidad-agua-rio-tula"
+# Con False la página publica solo cantidad: quita la sección de calidad, el Sankey y la DBO del diagrama de flujo.
+MOSTRAR_CALIDAD = False
 PARAMETROS = ["DBO_TOT", "DQO_TOT", "SST", "E_COLI", "COLI_FEC", "N_TOT", "P_TOT", "N_NH3", "OD_MG/L"]
 DESCARGAS = [
     (CALIDAD / "sitios.csv", "Sitios de monitoreo de calidad"),
@@ -152,6 +155,17 @@ def sankey_html() -> str:
 PLANTILLA = Path(__file__).resolve().parent / "pagina" / "plantilla.html"
 
 
+def filtrar_calidad(html: str, mostrar: bool) -> str:
+    """Deja o quita los bloques marcados de calidad (<!--calidad-->, /*calidad*/) y su alternativa (<!--sin-calidad-->)."""
+    quitar, dejar = (("sin-calidad",), ("calidad",)) if mostrar else (("calidad",), ("sin-calidad",))
+    for marca in quitar:
+        html = re.sub(rf"<!--{marca}-->.*?<!--/{marca}-->", "", html, flags=re.S)
+        html = re.sub(rf"/\*{marca}\*/.*?/\*/{marca}\*/", "", html, flags=re.S)
+    for marca in dejar:
+        html = re.sub(rf"<!--/?{marca}-->|/\*/?{marca}\*/", "", html)
+    return html
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Genera la página pública en sitio/.")
     ap.add_argument("--salida", type=Path, default=SITIO)
@@ -163,30 +177,36 @@ def main(argv=None) -> int:
     (salida / "img").mkdir()
 
     ahora = dt.datetime.now(dt.timezone(dt.timedelta(hours=-6)))
-    datos = dict(calidad=datos_calidad(), cantidad=datos_cantidad(), flujo=datos_flujo(),
+    flujo = datos_flujo()
+    if not MOSTRAR_CALIDAD:
+        flujo["calidad"] = False
+        flujo["estaciones"] = {e: dict(tramo=v["tramo"]) for e, v in flujo["estaciones"].items()}
+    datos = dict(calidad=datos_calidad() if MOSTRAR_CALIDAD else {}, cantidad=datos_cantidad(), flujo=flujo,
                  generado=ahora.strftime("%d/%m/%Y %H:%M"),
                  enlaces=dict(hoja=HOJA_CALIDAD, estaciones=CARPETA_ESTACIONES, repo=REPOSITORIO))
     descargas = []
     for ruta, nombre in DESCARGAS:
-        if ruta.exists():
+        if ruta.exists() and (MOSTRAR_CALIDAD or ruta.parent != CALIDAD):
             shutil.copy2(ruta, salida / "datos" / ruta.name)
             descargas.append(f'<li><a href="datos/{escape(ruta.name)}" download>{escape(nombre)}</a>'
                              f' <span class="tenue">{ruta.stat().st_size / 1e6:.1f} MB</span></li>')
     for img in ("calidad-agua-rio-tula.png", "calidad-agua-rio-tula_daltonismo.png", "calidad-agua-rio-tula.svg"):
-        if (BASE / "salida" / img).exists():
+        if MOSTRAR_CALIDAD and (BASE / "salida" / img).exists():
             shutil.copy2(BASE / "salida" / img, salida / "img" / img)
             descargas.append(f'<li><a href="img/{img}" download>Sankey: {img}</a></li>')
 
     js = json.dumps(datos, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     html = PLANTILLA.read_text(encoding="utf-8")
-    for clave, valor in (("{{SANKEY}}", sankey_html()), ("{{DATOS}}", js), ("{{DESCARGAS}}", "\n".join(descargas)),
+    html = filtrar_calidad(html, MOSTRAR_CALIDAD)
+    titulo = "Río Tula: calidad y cantidad del agua" if MOSTRAR_CALIDAD else "Río Tula: caudales"
+    for clave, valor in (("{{TITULO}}", titulo), ("{{SANKEY}}", sankey_html() if MOSTRAR_CALIDAD else ""), ("{{DATOS}}", js), ("{{DESCARGAS}}", "\n".join(descargas)),
                          ("{{GENERADO}}", datos["generado"]), ("{{ESTILO_SANKEY}}", sk.ESTILO_SVG)):
         html = html.replace(clave, valor)
     (salida / "index.html").write_text(html, encoding="utf-8")
     (salida / ".nojekyll").write_text("", encoding="utf-8")
     c, q = datos["calidad"], datos["cantidad"]
-    print(f"sitio/index.html: {len(html) / 1e6:.2f} MB | {len(c['sitios'])} sitios, "
-          f"{sum(len(v) for v in c['valores'].values())} valores, {len(q['diarios'])} estaciones con caudal")
+    cal = f"{len(c['sitios'])} sitios, {sum(len(v) for v in c['valores'].values())} valores, " if c else "sin calidad, "
+    print(f"sitio/index.html: {len(html) / 1e6:.2f} MB | {cal}{len(q['diarios'])} estaciones con caudal")
     return 0
 
 
