@@ -1,8 +1,8 @@
-estacion,curva,orden_rio,tramo,latitud,longitud,referencia_desde,nota
-TEO,TEO,1,Portal,19.950586,-99.29695,2026-01-23 08:40,Lectura errónea el 2026-03-26 09:20
-El Salto,El Salto,2,Portal,19.95018,-99.29582,2026-06-12 11:20,Cambio de referencia entre el 2026-06-09 y el 2026-06-12
-TEC,TEC,3,Portal,19.949838,-99.296968,2026-08-11 14:30,Sin lecturas anteriores
-Tlautla,Tlautla,4,Afluente,19.994611,-99.333294,2026-06-19 14:20,Cambios de referencia el 2026-02-06 y el 2026-06-19
-Jasso,Jasso II,5,Río Tula,20.01422,-99.32393,2026-02-06 15:10,Cambio de referencia el 2026-02-06
-Zaragoza,Zaragoza,6,Río Tula,20.05589,-99.34015,2026-02-06 13:40,Cambio de referencia el 2026-02-06
-Río Tula 1,,,,,,,"Sin curva; los valores no parecen msnm"
+﻿estacion,curva,orden_rio,tramo,latitud,longitud,referencia_desde,sitio_calidad,nota
+TEO,TEO,1,Portal,19.950586,-99.29695,2026-01-23 08:40,GCALNR00087,Lectura errónea el 2026-03-26 09:20
+El Salto,El Salto,2,Portal,19.95018,-99.29582,2026-06-12 11:20,GCALNR00086,Cambio de referencia entre el 2026-06-09 y el 2026-06-12
+TEC,TEC,3,Portal,19.949838,-99.296968,2026-08-11 14:30,DLHID1444,Sin lecturas anteriores
+Tlautla,Tlautla,4,Afluente,19.994611,-99.333294,2026-06-19 14:20,GCALNR00097,Cambios de referencia el 2026-02-06 y el 2026-06-19
+Jasso,Jasso II,5,Río Tula,20.01422,-99.32393,2026-02-06 15:10,GCALNR00132,Cambio de referencia el 2026-02-06
+Zaragoza,Zaragoza,6,Río Tula,20.05589,-99.34015,2026-02-06 13:40,GCALNR00126,Cambio de referencia el 2026-02-06
+Río Tula 1,,,,,,,,Sin curva; los valores no parecen msnm

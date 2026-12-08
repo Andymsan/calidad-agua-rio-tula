@@ -34,6 +34,7 @@ jobs:
         run: |
           python sincronizar_estaciones.py
           python importar_estaciones.py
+          python sincronizar_balance.py
       - name: Sankey
         run: python sankey.py
       - name: Página

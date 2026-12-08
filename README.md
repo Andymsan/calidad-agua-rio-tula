@@ -15,6 +15,7 @@ datos/
 herramientas.py    lectura de CSV y Excel, validación, escala de color, geometría y exportación
 importar_datos.py  integra las bases de la gerencia
 sincronizar_estaciones.py, importar_estaciones.py, importar_curvas.py  estaciones de cantidad
+sincronizar_balance.py  referencias de Requena y Atotonilco desde la hoja del balance
 sankey.py          genera el Sankey
 generar_pagina.py  genera la página pública (sitio/) con pagina/plantilla.html
 salida/            HTML, SVG, PNG y CSV para Tableau
@@ -47,7 +48,7 @@ Fuentes: histórico 2024–2025 (libro de Tableau) y primera campaña 2026. Un r
 
 ## Página
 
-`python generar_pagina.py` arma la página pública en `sitio/`: Sankey, mapa de sitios de calidad con selector de parámetro y muestreo, cambio en el tiempo por sitio, caudal diario de las estaciones, balance del periodo común, revisión de niveles y descargas. La plantilla está en `pagina/plantilla.html`.
+`python generar_pagina.py` arma la página pública en `sitio/`: diagrama de flujo del río (caudal de las estaciones por periodo, color según la DBO del sitio de calidad ligado a cada estación en la columna `sitio_calidad` de `estaciones.csv`), Sankey de referencia 2021–2024, mapa de sitios de calidad con selector de parámetro y muestreo, cambio en el tiempo por sitio, caudal diario de las estaciones, balance del periodo común, revisión de niveles y descargas. La plantilla está en `pagina/plantilla.html`.
 
 La página se publica con GitHub Pages. El flujo `.github/workflows/pagina.yml` corre cada día a las 06:00 (hora del centro de México), con cada cambio en `main` y a mano desde la pestaña Actions de GitHub («Actualizar página» › «Run workflow»). Descarga las bases de Drive, regenera tablas, Sankey y página, y publica. Los datos que descarga no se guardan en el repositorio; para actualizarlos aquí, se corren los mismos scripts y se suben los cambios.
 
@@ -68,6 +69,7 @@ python importar_estaciones.py
 | `caudales_diarios.csv` | caudal promedio, mínimo y máximo por día y estación, con el número de lecturas |
 | `resumen_estaciones.csv` | lecturas por estación y caudal promedio en el periodo común de todas las estaciones con curva |
 | `revision.csv` | huecos, saltos de nivel, picos, niveles fuera de la curva y lecturas anteriores a la referencia |
+| `balance_periodos.csv` | caudal promedio por estación en el periodo común y en cada mes |
 
 El caudal se estima con las curvas gasto-elevación de `curvas.csv` (nivel redondeado al centímetro). Solo se calcula desde la fecha `referencia_desde` de `estaciones.csv`, porque antes de esa fecha la referencia de nivel de la estación era otra.
 
@@ -77,6 +79,8 @@ Al terminar, el importador lista lo que hay que revisar:
 - **Sin curva**: estación sin curva gasto-elevación. Si es nueva, se agrega a `estaciones.csv`; su curva, a `curvas.csv`.
 
 Los picos que regresan en menos de 3 días se registran en `revision.csv` sin detener el proceso. `python importar_curvas.py` vuelve a copiar las curvas desde el archivo maestro cuando cambien.
+
+`python sincronizar_balance.py` descarga de la hoja «Balance preliminar de caudales - río Tula» la pestaña «Referencias 2018-2025» (salida de la presa Requena y agua recibida y devuelta por la PTAR Atotonilco, agosto a octubre) a `datos/cantidad/referencias_balance.csv`. El diagrama de flujo usa sus promedios mientras no haya dato de 2026.
 
 ## Datos del Sankey
 

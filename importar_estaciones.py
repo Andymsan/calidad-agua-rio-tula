@@ -164,6 +164,15 @@ def main(argv=None) -> int:
              ["estacion", "referencia_desde", "lecturas_nivel", "lecturas_caudal", "periodo_comun_desde",
               "periodo_comun_hasta", "lecturas_periodo_comun", "caudal_promedio_periodo_comun_m3s"], resumen)
 
+    periodos = [("Periodo común", comunes)]
+    for mes in sorted({(t.year, t.month) for t in comunes}):
+        periodos.append((f"{mes[0]}-{mes[1]:02d}", [t for t in comunes if (t.year, t.month) == mes]))
+    escribir(CANTIDAD / "balance_periodos.csv",
+             ["periodo", "desde", "hasta", "lecturas"] + [f"{e}_m3s" for e in con_curva],
+             [[nombre, f"{ts[0]:{FMT}}", f"{ts[-1]:{FMT}}", len(ts)] +
+              [f"{st.mean(caudal[e][t] for t in ts):.4f}" for e in con_curva]
+              for nombre, ts in periodos if ts])
+
     revision.sort(key=lambda r: (orden.index(r["estacion"]) if r["estacion"] in orden else 99, r["desde"], r["tipo"]))
     escribir(CANTIDAD / "revision.csv", ["estacion", "tipo", "desde", "hasta", "lecturas", "detalle"],
              [[r[k] for k in ("estacion", "tipo", "desde", "hasta", "lecturas", "detalle")] for r in revision])

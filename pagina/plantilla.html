@@ -61,12 +61,24 @@ ul.descargas { columns: 2; padding-left: 18px; }
 footer { border-top: 1px solid var(--linea); margin-top: 40px; padding: 18px 0 30px; color: var(--tenue); font-size: 13px; }
 a { color: var(--acento); }
 .falla { padding: 24px; color: var(--tinta2); }
+.fl-marco { overflow-x: auto; border: 1px solid var(--linea); border-radius: 8px; }
+.fl-marco svg { width: 100%; min-width: 820px; height: auto; display: block; }
+.fl-b { opacity: .88; transition: opacity .2s; cursor: pointer; }
+#flujoSvg.dim .fl-b { opacity: .2; }
+#flujoSvg.dim .fl-b.hv { opacity: 1; }
+.fl-t { font: 700 14px 'Noto Sans', sans-serif; fill: var(--tinta); paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; }
+.fl-t .v { font-weight: 500; font-size: 13px; fill: var(--tinta2); }
+.fl-esc { display: inline-flex; align-items: center; gap: 8px; }
+.fl-grad { width: 180px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #6aa84f 0%, #6aa84f 23%, #e9c46a 62%, #c8553d 100%); }
+.fl-marcas { display: none; }
+.fl-cuadro { display: inline-block; width: 18px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.fl-raya { background: repeating-linear-gradient(45deg, #d9dde0 0 3px, #8a949a 3px 5px); }
 </style>
 </head>
 <body>
 <header class="cab"><div class="ancho">
   <h1>Río Tula: calidad y cantidad del agua</h1>
-  <nav><a href="#calidad">Calidad</a><a href="#cantidad">Cantidad</a><a href="#datos">Datos</a></nav>
+  <nav><a href="#flujo">Flujo</a><a href="#calidad">Calidad</a><a href="#cantidad">Cantidad</a><a href="#datos">Datos</a></nav>
 </div></header>
 
 <main class="ancho">
@@ -75,9 +87,24 @@ a { color: var(--acento); }
   <div class="cifras" id="cifras"></div>
 </section>
 
+<section id="flujo">
+  <h2>El río como flujo</h2>
+  <p class="intro">Caudal que miden las estaciones automáticas, del Portal de Salida hasta Zaragoza. El grosor de cada flujo es el caudal promedio del periodo; el color, la demanda bioquímica de oxígeno (DBO) del sitio de monitoreo más cercano.</p>
+  <div class="controles" id="periodos" role="group" aria-label="Periodo"></div>
+  <div class="fl-marco"><svg id="flujoSvg" viewBox="0 0 1060 470" role="img" aria-label="Diagrama de flujo de caudales del río Tula"></svg></div>
+  <div class="leyenda fl-ley">
+    <span class="fl-esc"><span>DBO (mg/L)</span><span class="fl-grad"></span><span class="fl-marcas"><b>20</b><b>50</b><b>100</b><b>150</b></span></span>
+    <span><i class="fl-cuadro" style="background:#b4bcc0"></i>Sin dato de DBO</span>
+    <span><i class="fl-cuadro fl-raya"></i>Sin explicar</span>
+    <span><i class="fl-cuadro" style="border:1px dashed #4a5459;background:none"></i>Sin dato de 2026 (tamaño: promedio de años anteriores)</span>
+  </div>
+  <p id="flujoResumen"></p>
+  <p class="tenue" id="flujoNota"></p>
+</section>
+
 <section id="calidad">
   <h2>Calidad del agua</h2>
-  <h3>Caudal y calidad, estiaje 2021–2024</h3>
+  <h3>Referencia: caudal y calidad, estiaje 2021–2024</h3>
   <p class="tenue">El grosor de cada flujo es el caudal; el color, la demanda bioquímica de oxígeno (DBO).</p>
   <div class="controles" role="group" aria-label="Paleta del diagrama">
     <button type="button" data-paleta="estandar" aria-pressed="true">Paleta estándar</button>
@@ -191,6 +218,121 @@ el('lnkHoja').href = D.enlaces.hoja; el('lnkEstaciones').href = D.enlaces.estaci
     document.querySelectorAll('button[data-paleta]').forEach(o => o.setAttribute('aria-pressed', o === b));
     svgs.forEach(s => s.hidden = s.dataset.paleta !== b.dataset.paleta);
   }));
+})();
+
+// Flujo del río
+const colorDbo = v => {
+  if (v == null) return '#b4bcc0';
+  const mez = (a, b, t) => '#' + [0, 2, 4].map(i => Math.round(parseInt(a.substr(i + 1, 2), 16) + (parseInt(b.substr(i + 1, 2), 16) - parseInt(a.substr(i + 1, 2), 16)) * t).toString(16).padStart(2, '0')).join('');
+  if (v <= 50) return '#6aa84f';
+  if (v <= 100) return mez('#6aa84f', '#e9c46a', (v - 50) / 50);
+  return mez('#e9c46a', '#c8553d', Math.min(1, (v - 100) / 50));
+};
+(function () {
+  const F = D.flujo, svg = el('flujoSvg'), NS = 'http://www.w3.org/2000/svg', tip = document.querySelector('.sk-tip');
+  if (!F.periodos.length) { el('flujoResumen').textContent = 'No hay un periodo en que todas las estaciones con curva tengan caudal.'; return; }
+  const est = Q.estaciones.filter(e => F.periodos[0].q[e.e] != null).sort((a, b) => a.orden - b.orden);
+  const portal = est.filter(e => e.tramo === 'Portal').map(e => e.e), afl = est.filter(e => e.tramo === 'Afluente').map(e => e.e);
+  const rio = est.filter(e => e.tramo === 'Río Tula').map(e => e.e), J = rio[0], Z = rio[1];
+  const dboEst = e => F.estaciones[e] && F.estaciones[e].dbo ? F.estaciones[e].dbo.valor : null;
+  const nombrePer = p => p.nombre === 'Periodo común' ? 'Periodo común' : new Date(p.desde.slice(0, 10) + 'T12:00:00').toLocaleDateString('es-MX', { month: 'long', year: 'numeric' });
+  let actual = 0;
+  el('periodos').innerHTML = F.periodos.map((p, i) => `<button type="button" data-i="${i}" aria-pressed="${i === 0}">${esc(nombrePer(p))}</button>`).join('');
+  el('periodos').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    actual = +b.dataset.i; el('periodos').querySelectorAll('button').forEach(o => o.setAttribute('aria-pressed', o === b)); dibuja();
+  }));
+  const mk = (tag, at, padre) => { const n = document.createElementNS(NS, tag); for (const k in at) n.setAttribute(k, at[k]); (padre || svg).appendChild(n); return n; };
+  const texto = (x, y, ancla, linea1, linea2) => { const t = mk('text', { x, y, 'text-anchor': ancla, class: 'fl-t' }); const a = mk('tspan', {}, t); a.textContent = linea1;
+    if (linea2) { const b = mk('tspan', { x, dy: 16, class: 'v' }, t); b.textContent = linea2; } return t; };
+  const mover = (x, y) => { tip.style.left = Math.min(x + 14, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = Math.max(8, y - tip.offsetHeight - 12) + 'px'; };
+  const conTip = (n, txt) => {
+    n.addEventListener('mouseenter', e => { svg.classList.add('dim'); n.classList.add('hv'); tip.textContent = txt; tip.classList.add('on'); mover(e.clientX, e.clientY); });
+    n.addEventListener('mousemove', e => mover(e.clientX, e.clientY));
+    n.addEventListener('mouseleave', () => { svg.classList.remove('dim'); n.classList.remove('hv'); tip.classList.remove('on'); });
+  };
+  const dboTxt = e => { const s = F.estaciones[e]; if (!s || !s.dbo) return 'DBO sin dato';
+    return `DBO ${s.dbo.signo}${fmt(s.dbo.valor, 1)} mg/L en ${s.nombre_sitio.toLowerCase()} (${fecha(s.dbo.fecha)}, a ${s.km < 1 ? Math.round(s.km * 1000) + ' m' : fmt(s.km, 1) + ' km'})`; };
+  function banda(x0, y0, x1, y1, w, relleno, txt) {
+    const xm = (x0 + x1) / 2, g = Math.max(w, 1.2);
+    const p = mk('path', { d: `M${x0},${y0} C${xm},${y0} ${xm},${y1} ${x1},${y1} L${x1},${y1 + g} C${xm},${y1 + g} ${xm},${y0 + g} ${x0},${y0 + g} Z`, fill: relleno, class: 'fl-b' });
+    conTip(p, txt); return p;
+  }
+  function pendiente(x0, y0, x1, y1, txt) {
+    const xm = (x0 + x1) / 2;
+    const p = mk('path', { d: `M${x0},${y0} C${xm},${y0} ${xm},${y1} ${x1},${y1}`, fill: 'none', stroke: '#4a5459', 'stroke-width': 1.2, 'stroke-dasharray': '5 4', class: 'fl-b' });
+    conTip(p, txt);
+  }
+  function nodo(x, y, h, punteado) {
+    return punteado ? mk('rect', { x, y, width: 14, height: Math.max(h, 12), fill: 'none', stroke: '#4a5459', 'stroke-dasharray': '4 3', rx: 2 })
+      : mk('rect', { x, y, width: 14, height: Math.max(h, 2), fill: '#2b3a40' });
+  }
+  function dibuja() {
+    svg.innerHTML = '<defs><pattern id="flRaya" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)"><rect width="6" height="6" fill="#d9dde0"/><rect width="2" height="6" fill="#8a949a"/></pattern></defs>';
+    const p = F.periodos[actual], q = p.q, NW = 14, TOP = 70;
+    const sp = portal.reduce((a, e) => a + q[e], 0), sa = afl.reduce((a, e) => a + q[e], 0);
+    const d1 = q[J] - sp - sa, d2 = Z ? q[Z] - q[J] : null;
+    const R = (F.referencias || {})[p.nombre === 'Periodo común' ? 'comun' : String(+p.desde.slice(5, 7))] || {};
+    const rq = R.requena, ar = R.atotonilco_recibida, ag = R.atotonilco_regreso;
+    const neta = ar && ag ? ar.valor - ag.valor : null;
+    const refTxt = r => `${p.nombre === 'Periodo común' ? 'agosto–octubre' : nombrePer(p).split(' ')[0]} ${r.desde}–${r.hasta}`;
+    const k = 300 / Math.max(sp + sa + Math.max(d1, 0), q[J], Z ? q[Z] : 0, sp);
+    const X = { est: 150, portal: 360, med: 560, jasso: 730, d2: 840, zar: 960 };
+    const dboPortal = portal.every(e => dboEst(e) != null) ? portal.reduce((a, e) => a + dboEst(e) * q[e], 0) / sp : null;
+    // Estaciones del Portal
+    let y = TOP, yPortal = TOP;
+    portal.forEach(e => {
+      const h = q[e] * k; nodo(X.est, y, h);
+      banda(X.est + NW, y, X.portal, yPortal, h, colorDbo(dboEst(e)), `${e} → Portal de Salida · ${fmt(q[e])} m³/s · ${dboTxt(e)}`);
+      texto(X.est - 8, y + Math.max(h, 2) / 2 - 2, 'end', e, fmt(q[e]) + ' m³/s');
+      y += Math.max(h, 2) + 22; yPortal += h;
+    });
+    const hP = sp * k; nodo(X.portal, TOP, hP); texto(X.portal, TOP - 30, 'start', 'Portal de Salida', fmt(sp) + ' m³/s');
+    const hJ = q[J] * k; nodo(X.jasso, TOP, hJ); texto(X.jasso, TOP - 30, 'start', J, fmt(q[J]) + ' m³/s (estimado)');
+    // Portal → Jasso
+    const pj = d1 >= 0 ? sp : Math.max(sp + d1, 0);
+    banda(X.portal + NW, TOP, X.jasso, TOP, pj * k, colorDbo(dboPortal),
+      `Portal de Salida → ${J} · ${fmt(pj)} m³/s · DBO ${dboPortal == null ? 'sin dato' : fmt(dboPortal, 0) + ' mg/L (promedio de TEC, TEO y El Salto ponderado por caudal)'}`);
+    let yEnt = TOP + pj * k, yMed = TOP + pj * k + 46;
+    const enJasso = (nombre, val, relleno, txt, etiqueta) => {
+      const h = val * k; nodo(X.med, yMed, h);
+      banda(X.med + NW, yMed, X.jasso, yEnt, h, relleno, txt);
+      texto(X.med - 8, yMed + Math.max(h, 2) / 2 - 2, 'end', nombre, etiqueta);
+      yEnt += h; yMed += Math.max(h, 2) + 34;
+    };
+    afl.forEach(e => enJasso(e, q[e], colorDbo(dboEst(e)), `${e} → ${J} · ${fmt(q[e])} m³/s · ${dboTxt(e)}`, fmt(q[e]) + ' m³/s'));
+    const hR = rq ? rq.valor * k : 0; nodo(X.med, yMed, hR, true);
+    pendiente(X.med + NW, yMed + 6, X.jasso, yEnt, `Presa Requena → ${J} · falta el caudal de 2026` + (rq ? ` · referencia ${refTxt(rq)}: ${fmt(rq.valor)} m³/s` : ''));
+    texto(X.med - 8, yMed + 4, 'end', 'Presa Requena', rq ? `ref. ${rq.desde}–${rq.hasta}: ${fmt(rq.valor)} m³/s` : 'falta el dato'); yMed += Math.max(hR, 12) + 34;
+    if (d1 >= 0) enJasso('Sin explicar', d1, 'url(#flRaya)', `Sin explicar · ${fmt(d1)} m³/s más en ${J} que lo que entra por las estaciones de aguas arriba`, '+' + fmt(d1) + ' m³/s');
+    else {
+      const h = -d1 * k; nodo(X.med, yMed, h);
+      banda(X.portal + NW, TOP + pj * k, X.med, yMed, h, 'url(#flRaya)', `Sin explicar · ${fmt(-d1)} m³/s menos en ${J} que lo que entra`);
+      texto(X.med - 8, yMed + h / 2, 'end', 'Sin explicar', '−' + fmt(-d1) + ' m³/s'); yMed += h + 34;
+    }
+    nodo(X.med, yMed, neta == null ? 0 : neta * k, true);
+    pendiente(X.portal + NW, TOP + hP, X.med, yMed + 6, 'PTAR Atotonilco · falta el agua que tomó y la que regresó al río en 2026' +
+      (neta == null ? '' : ` · referencia ${refTxt(ar)}: recibe ${fmt(ar.valor)} y regresa ${fmt(ag.valor)} m³/s; toma neta ${fmt(neta)} m³/s`));
+    texto(X.med - 8, yMed + 4, 'end', 'PTAR Atotonilco', neta == null ? 'toma agua: falta el dato' : `toma neta, ref. ${ar.desde}–${ar.hasta}: ${fmt(neta)} m³/s`);
+    if (neta != null) yMed += neta * k;
+    // Jasso → Zaragoza
+    if (Z) {
+      const hZ = q[Z] * k; nodo(X.zar, TOP, hZ); texto(X.zar + NW + 8, TOP + hZ / 2 - 2, 'start', Z, fmt(q[Z]) + ' m³/s');
+      const jz = d2 >= 0 ? q[J] : q[Z];
+      banda(X.jasso + NW, TOP, X.zar, TOP, jz * k, colorDbo(dboEst(J)), `${J} → ${Z} · ${fmt(jz)} m³/s · ${dboTxt(J)}`);
+      const yd = TOP + Math.max(hJ, jz * k) + 40, h = Math.abs(d2) * k; nodo(X.d2, yd, h);
+      if (d2 >= 0) banda(X.d2 + NW, yd, X.zar, TOP + jz * k, h, 'url(#flRaya)', `Sin explicar · ${fmt(d2)} m³/s más en ${Z} que en ${J}`);
+      else banda(X.jasso + NW, TOP + jz * k, X.d2, yd, h, 'url(#flRaya)', `Sin explicar · ${fmt(-d2)} m³/s menos en ${Z} que en ${J}`);
+      texto(X.d2 - 8, yd + Math.max(h, 2) / 2 - 2, 'end', 'Sin explicar', (d2 >= 0 ? '+' : '−') + fmt(Math.abs(d2)) + ' m³/s');
+    }
+    const alto = Math.max(yMed + 60, TOP + 340); svg.setAttribute('viewBox', `0 0 1060 ${alto}`);
+    el('flujoResumen').innerHTML = `Del ${fecha(p.desde)} al ${fecha(p.hasta)} (${p.lecturas.toLocaleString('es-MX')} lecturas cada 10 minutos): entran <b>${fmt(sp + sa)} m³/s</b> por el Portal y el Tlautla, y en ${esc(J)} se estiman <b>${fmt(q[J])} m³/s</b>. ` +
+      `${d1 >= 0 ? 'Faltan por explicar' : 'Se pierden sin explicar'} <b>${fmt(Math.abs(d1))} m³/s</b> (${fmt(Math.abs(d1) / q[J] * 100, 0)}% de lo estimado en ${esc(J)}).` +
+      (Z ? ` Entre ${esc(J)} y ${esc(Z)} la diferencia es de ${d2 >= 0 ? '+' : '−'}${fmt(Math.abs(d2))} m³/s.` : '') +
+      (rq && neta != null ? `<br>Con los promedios de ${esc(refTxt(ar))} para lo que falta (Requena ${fmt(rq.valor)} m³/s; Atotonilco toma ${fmt(neta)} m³/s netos), en ${esc(J)} se esperarían <b>${fmt(sp + sa + rq.valor - neta)} m³/s</b>, no ${fmt(q[J])}: la diferencia sube a <b>${fmt(q[J] - (sp + sa + rq.valor - neta))} m³/s</b>. Conviene revisar con aforos las curvas de las estaciones.` : '');
+  }
+  el('flujoNota').textContent = 'Los caudales se estiman con el nivel de cada estación y su curva gasto-elevación; no se han comprobado con aforos. Para la presa Requena y la PTAR Atotonilco no hay dato de 2026: los recuadros punteados muestran su promedio de años anteriores, solo como referencia. ' +
+    'La DBO es la muestra más reciente del sitio de monitoreo ligado a cada estación y no coincide en fecha con los caudales. Pasa el cursor sobre un flujo para ver el detalle.';
+  dibuja();
 })();
 
 // Calidad: mapa, sitio y cambio
